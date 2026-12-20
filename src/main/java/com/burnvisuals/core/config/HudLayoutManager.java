@@ -25,7 +25,7 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("watermark", new Position(8, 8));
         positions.put("fps", new Position(8, 33));
         positions.put("fps_graph", new Position(8, 58));
-        positions.put("coordinates", new Position(8, -52));
+        positions.put("coordinates", new Position(8, -130));
         positions.put("direction", new Position(8, 58));
         positions.put("biome", new Position(8, 83));
         positions.put("ping", new Position(8, 108));
@@ -39,10 +39,10 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("dimension", new Position(8, 308));
         positions.put("nearby_entities", new Position(8, 333));
         positions.put("target_info", new Position(8, 358));
-        positions.put("keystrokes", new Position(8, 383));
-        positions.put("compass", new Position(8, 462));
-        positions.put("inventory_preview", new Position(8, 510));
-        positions.put("cps", new Position(8, -28));
+        positions.put("keystrokes", new Position(8, -90));
+        positions.put("compass", new Position(-188, 42));
+        positions.put("inventory_preview", new Position(-190, -70));
+        positions.put("cps", new Position(-130, 8));
     }
 
     public Position position(String id) {
@@ -50,7 +50,7 @@ public final class HudLayoutManager implements ConfigSection {
     }
 
     public void setPosition(String id, int x, int y) {
-        positions.put(id, new Position(Math.max(0, x), y));
+        positions.put(id, new Position(x, y));
     }
 
     @Override public String sectionId() { return "hud_layout"; }

@@ -115,12 +115,13 @@ public final class HudModuleRegistry {
 
         if (ModuleManager.get().get("totem_counter") instanceof TotemCounterModule totems && totems.enabled()) {
             int count = 0;
-            for (var stack : client.player.getInventory().items()) {
+            var inventory = client.player.getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                var stack = inventory.getItem(slot);
                 if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
             }
-            for (var stack : client.player.getInventory().offhand) {
-                if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
-            }
+            var offhandStack = client.player.getOffhandItem();
+            if (offhandStack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += offhandStack.getCount();
             String value = "Totems  " + count;
             var pos = HudLayoutManager.get().position("totem_counter");
             int width = client.font.width(value) + 16;
@@ -129,11 +130,14 @@ public final class HudModuleRegistry {
         }
 
         if (ModuleManager.get().get("armor_status") instanceof ArmorStatusModule armor && armor.enabled()) {
-            var pieces = client.player.getInventory().armor();
+            var pieces = java.util.List.of(
+                    client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
+                    client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST),
+                    client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS),
+                    client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET));
             StringBuilder value = new StringBuilder("Armor  ");
             boolean found = false;
-            for (int i = pieces.size() - 1; i >= 0; i--) {
-                var stack = pieces.get(i);
+            for (var stack : pieces) {
                 if (stack.isEmpty()) continue;
                 if (found) value.append("  ");
                 int remaining = stack.getMaxDamage() - stack.getDamageValue();

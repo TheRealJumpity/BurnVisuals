@@ -7,6 +7,8 @@
   "category.configs": "Configs",
   "module.watermark.name": "Watermark",
   "module.watermark.desc": "Displays a compact BurnVisuals label.",
+  "setting.watermark_background": "Show background",
+  "setting.watermark_accent_bar": "Show accent bar",
   "module.fps.name": "FPS",
   "module.fps.desc": "Displays the current client frame rate.",
   "module.fps_graph.name": "FPS Graph",

@@ -1,53 +1,70 @@
 package com.burnvisuals.ui.hudeditor;
 
+import com.burnvisuals.core.config.HudLayoutManager;
+import com.burnvisuals.render.Render2D;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import com.burnvisuals.render.Render2D;
 
-/** Lightweight HUD layout editor canvas. Drag the sample widget to choose its position. */
+/** Drag the real HUD widgets; positions are persisted by HudLayoutManager. */
 public final class HudEditorScreen extends Screen {
-    private int widgetX = 12;
-    private int widgetY = 12;
-    private boolean dragging;
-    private double grabX, grabY;
+    private static final String[] IDS = {"watermark", "fps", "coordinates"};
+    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32"};
+    private static final int[] WIDTHS = {150, 90, 170};
+    private static final int HEIGHT = 24;
+
+    private String draggingId;
+    private double grabX;
+    private double grabY;
 
     public HudEditorScreen() { super(Component.literal("BurnVisuals HUD Editor")); }
 
+    private int drawY(String id) {
+        int stored = HudLayoutManager.get().position(id).y();
+        return stored < 0 ? height + stored : stored;
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x88000000);
+        g.fill(0, 0, width, height, 0x99000000);
         g.drawString(font, "HUD EDITOR", 14, 14, 0xFFF2F4F8, false);
-        g.drawString(font, "Drag the preview widget. ESC closes the editor.", 14, 30, 0xFF9AA6B7, false);
-        Render2D.roundedRect(g, widgetX, widgetY, 150, 30, 7, 0xE51A202B);
-        Render2D.outline(g, widgetX, widgetY, 150, 30, 7, 1, 0xFF55D6C2);
-        g.drawString(font, "BurnVisuals  |  HUD", widgetX + 10, widgetY + 11, 0xFFF4F6FA, false);
+        g.drawString(font, "Drag any widget to reposition it. ESC closes and saves.", 14, 30, 0xFF9AA6B7, false);
+
+        for (int i = 0; i < IDS.length; i++) {
+            var pos = HudLayoutManager.get().position(IDS[i]);
+            int py = drawY(IDS[i]);
+            Render2D.roundedRect(g, pos.x(), py, WIDTHS[i], HEIGHT, 7, 0xE51A202B);
+            Render2D.outline(g, pos.x(), py, WIDTHS[i], HEIGHT, 7, 1, 0xFF55D6C2);
+            g.drawString(font, LABELS[i], pos.x() + 10, py + 8, 0xFFF4F6FA, false);
+        }
         super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (button == 0 && Render2D.hovered(mouseX, mouseY, widgetX, widgetY, 150, 30)) {
-            dragging = true;
-            grabX = mouseX - widgetX;
-            grabY = mouseY - widgetY;
-            return true;
+        if (event.button() == 0) {
+            for (int i = 0; i < IDS.length; i++) {
+                var pos = HudLayoutManager.get().position(IDS[i]);
+                int py = drawY(IDS[i]);
+                if (Render2D.hovered(event.x(), event.y(), pos.x(), py, WIDTHS[i], HEIGHT)) {
+                    draggingId = IDS[i];
+                    grabX = event.x() - pos.x();
+                    grabY = event.y() - py;
+                    return true;
+                }
+            }
         }
         return super.mouseClicked(event, doubleClick);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (dragging && button == 0) {
-            widgetX = Math.max(0, Math.min(width - 150, (int) (mouseX - grabX)));
-            widgetY = Math.max(0, Math.min(height - 30, (int) (mouseY - grabY)));
+        if (draggingId != null && event.button() == 0) {
+            int x = Math.max(0, Math.min(width - 40, (int) (event.x() - grabX)));
+            int y = Math.max(0, Math.min(height - HEIGHT, (int) (event.y() - grabY)));
+            HudLayoutManager.get().setPosition(draggingId, x, y);
             return true;
         }
         return super.mouseDragged(event, dragX, dragY);
@@ -55,8 +72,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        int button = event.button();
-        if (button == 0) dragging = false;
+        if (event.button() == 0) draggingId = null;
         return super.mouseReleased(event);
     }
 

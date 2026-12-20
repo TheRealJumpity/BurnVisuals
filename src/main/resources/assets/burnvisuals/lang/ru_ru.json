@@ -17,5 +17,7 @@
   "module.biome.desc": "Показывает текущий биом.",
   "module.ping.name": "Пинг",
   "module.ping.desc": "Показывает задержку соединения с сервером в миллисекундах.",
+  "module.speed.name": "Скорость",
+  "module.speed.desc": "Показывает горизонтальную скорость движения в метрах в секунду.",
   "setting.label": "Label"
 }

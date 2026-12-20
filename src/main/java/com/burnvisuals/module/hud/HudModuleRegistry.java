@@ -3,6 +3,7 @@ package com.burnvisuals.module.hud;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.visuals.CrosshairDotModule;
+import com.burnvisuals.module.visuals.CrosshairTargetRingModule;
 import com.burnvisuals.module.world.WeatherModule;
 import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.module.world.DimensionModule;
@@ -37,6 +38,7 @@ public final class HudModuleRegistry {
         modules.register(new NearbyEntitiesModule());
         modules.register(new TargetInfoModule());
         modules.register(new CrosshairDotModule());
+        modules.register(new CrosshairTargetRingModule());
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
         modules.register(new DimensionModule());
@@ -68,6 +70,13 @@ public final class HudModuleRegistry {
             }
         }
 
+
+        if (ModuleManager.get().get("target_ring") instanceof CrosshairTargetRingModule ring && ring.enabled()
+                && client.crosshairPickEntity != null && client.crosshairPickEntity.isAlive()) {
+            float centerX = client.getWindow().getGuiScaledWidth() * 0.5f;
+            float centerY = client.getWindow().getGuiScaledHeight() * 0.5f;
+            Render2D.ring(graphics, centerX, centerY, ring.radius(), ring.thickness(), ring.color());
+        }
 
         if (ModuleManager.get().get("watermark") instanceof WatermarkModule watermark && watermark.enabled()) {
             String label = watermark.label();
@@ -251,11 +260,24 @@ public final class HudModuleRegistry {
             if (entity != null && entity.isAlive()) {
                 String name = entity.getName().getString();
                 double distance = client.player.distanceTo(entity);
-                String value = target.showDistance() ? name + "  " + String.format(java.util.Locale.ROOT, "%.1f m", distance) : name;
+                StringBuilder label = new StringBuilder(name);
+                if (target.showDistance()) label.append("  ").append(String.format(java.util.Locale.ROOT, "%.1f m", distance));
+                if (target.showHealth() && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                    label.append("  ").append(String.format(java.util.Locale.ROOT, "%.1f", living.getHealth()))
+                            .append(" HP");
+                }
+                String value = label.toString();
                 var pos = HudLayoutManager.get().position("target_info");
-                int width = client.font.width(value) + 16;
-                Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-                graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, text, false);
+                int width = Math.max(120, client.font.width(value) + 16);
+                int panelHeight = target.showHealth() && entity instanceof net.minecraft.world.entity.LivingEntity ? 26 : 20;
+                Render2D.roundedRect(graphics, pos.x(), pos.y(), width, panelHeight, 5, 0xB9151B26);
+                graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 5, text, false);
+                if (target.showHealth() && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                    float health = Math.max(0f, Math.min(1f, living.getHealth() / Math.max(1f, living.getMaxHealth())));
+                    Render2D.roundedRect(graphics, pos.x() + 8, pos.y() + 19, width - 16, 3, 1, 0x80333333);
+                    Render2D.roundedRect(graphics, pos.x() + 8, pos.y() + 19, (width - 16) * health, 3, 1,
+                            health > 0.5f ? 0xFF55D68B : health > 0.25f ? 0xFFFFC857 : 0xFFFF5C68);
+                }
             }
         }
     }

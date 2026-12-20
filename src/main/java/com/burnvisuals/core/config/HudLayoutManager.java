@@ -13,7 +13,11 @@ public final class HudLayoutManager implements ConfigSection {
     public record Position(int x, int y) { }
     private final Map<String, Position> positions = new LinkedHashMap<>();
 
-    private HudLayoutManager() {
+    private HudLayoutManager() { resetPositions(); }
+
+    /** Restore every built-in HUD widget to its original position. */
+    public void resetPositions() {
+        positions.clear();
         positions.put("watermark", new Position(8, 8));
         positions.put("fps", new Position(8, 33));
         positions.put("coordinates", new Position(8, -28));

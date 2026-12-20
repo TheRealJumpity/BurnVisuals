@@ -175,8 +175,9 @@ public final class HudModuleRegistry {
         }
 
         if (ModuleManager.get().get("weather") instanceof WeatherModule weather && weather.enabled()) {
-            String state = client.level.isThundering() ? "Thunder" : client.level.isRaining() ? "Rain" : "Clear";
-            String value = "Weather  " + state;
+            String state = client.level.isThundering() ? (weather.shortLabel() ? "Storm" : "Thunder")
+                    : client.level.isRaining() ? "Rain" : (weather.shortLabel() ? "Dry" : "Clear");
+            String value = weather.shortLabel() ? state : "Weather  " + state;
             var pos = HudLayoutManager.get().position("weather");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
@@ -186,7 +187,9 @@ public final class HudModuleRegistry {
         if (ModuleManager.get().get("chunk") instanceof ChunkModule chunk && chunk.enabled()) {
             int chunkX = Math.floorDiv(client.player.getBlockX(), 16);
             int chunkZ = Math.floorDiv(client.player.getBlockZ(), 16);
-            String value = "Chunk  " + chunkX + ", " + chunkZ;
+            String value = chunk.showVertical()
+                    ? "Chunk  " + chunkX + ", " + Math.floorDiv(client.player.getBlockY(), 16) + ", " + chunkZ
+                    : "Chunk  " + chunkX + ", " + chunkZ;
             var pos = HudLayoutManager.get().position("chunk");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
@@ -194,10 +197,13 @@ public final class HudModuleRegistry {
         }
 
         if (ModuleManager.get().get("dimension") instanceof DimensionModule dimension && dimension.enabled()) {
-            String dimensionName = client.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? "Overworld"
-                    : client.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Nether"
-                    : client.level.dimension() == net.minecraft.world.level.Level.END ? "The End" : "Custom";
-            String value = "Dimension  " + dimensionName;
+            String dimensionName = client.level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                    ? (dimension.shortName() ? "OW" : "Overworld")
+                    : client.level.dimension() == net.minecraft.world.level.Level.NETHER
+                    ? (dimension.shortName() ? "Nether" : "Nether")
+                    : client.level.dimension() == net.minecraft.world.level.Level.END
+                    ? (dimension.shortName() ? "End" : "The End") : "Custom";
+            String value = dimension.shortName() ? dimensionName : "Dimension  " + dimensionName;
             var pos = HudLayoutManager.get().position("dimension");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);

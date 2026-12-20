@@ -28,6 +28,7 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("weather", new Position(8, 258));
         positions.put("chunk", new Position(8, 283));
         positions.put("dimension", new Position(8, 308));
+        positions.put("nearby_entities", new Position(8, 333));
     }
 
     public Position position(String id) {

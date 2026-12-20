@@ -1,6 +1,7 @@
 package com.burnvisuals.module.hud;
 
 import com.burnvisuals.core.theme.ThemeManager;
+import com.burnvisuals.core.theme.ColorUtils;
 import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.visuals.CrosshairDotModule;
 import com.burnvisuals.module.visuals.CrosshairTargetRingModule;

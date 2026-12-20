@@ -62,5 +62,15 @@
   "module.player_cards.name": "Player Cards",
   "module.player_cards.desc": "Shows compact cards for nearby players in direct line of sight.",
   "setting.player_cards_distance": "Maximum distance",
-  "setting.player_cards_health": "Show health"
+  "setting.player_cards_health": "Show health",
+  "module.keystrokes.name": "Keystrokes",
+  "module.keystrokes.desc": "Shows live WASD, jump and mouse input.",
+  "setting.keystrokes_mouse": "Show mouse buttons",
+  "setting.keystrokes_space": "Show jump key",
+  "module.compass.name": "Compass",
+  "module.compass.desc": "Shows your current heading and yaw.",
+  "setting.compass_degrees": "Show heading degrees",
+  "module.inventory_preview.name": "Inventory Preview",
+  "module.inventory_preview.desc": "Shows your hotbar and equipped armour in a compact panel.",
+  "setting.inventory_preview_armor": "Show armour row"
 }

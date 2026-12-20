@@ -11,9 +11,9 @@ import net.minecraft.network.chat.Component;
 
 /** Drag the real HUD widgets; positions are persisted by HudLayoutManager. */
 public final class HudEditorScreen extends Screen {
-    private static final String[] IDS = {"watermark", "fps", "coordinates", "direction", "biome", "ping", "speed"};
-    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32", "Facing  NORTH", "Biome  plains", "Ping  42 ms", "Speed  4.20 m/s"};
-    private static final int[] WIDTHS = {150, 90, 170, 130, 130, 110, 150};
+    private static final String[] IDS = {"watermark", "fps", "coordinates", "direction", "biome", "ping", "speed", "totem_counter", "armor_status"};
+    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32", "Facing  NORTH", "Biome  plains", "Ping  42 ms", "Speed  4.20 m/s", "Totems  2", "Armor  100%  85%  62%  91%"};
+    private static final int[] WIDTHS = {150, 90, 170, 130, 130, 110, 150, 120, 200};
     private static final int HEIGHT = 24;
 
     private String draggingId;

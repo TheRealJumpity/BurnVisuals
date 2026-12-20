@@ -2,6 +2,7 @@ package com.burnvisuals.module.hud;
 
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
+import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.render.Render2D;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -31,32 +32,33 @@ public final class HudModuleRegistry {
         int accent = ThemeManager.get().accent1();
         int text = ThemeManager.get().text();
         int muted = ThemeManager.get().muted();
-        int y = 8;
+
 
         if (ModuleManager.get().get("watermark") instanceof WatermarkModule watermark && watermark.enabled()) {
             String label = watermark.label();
+            var pos = HudLayoutManager.get().position("watermark");
             int width = client.font.width(label) + 16;
-            Render2D.roundedRect(graphics, 8, y, width, 20, 5, 0xB9151B26);
-            Render2D.rect(graphics, 8, y + 3, 2, 14, accent);
-            graphics.drawString(client.font, label, 16, y + 6, text, false);
-            y += 25;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            Render2D.rect(graphics, pos.x(), pos.y() + 3, 2, 14, accent);
+            graphics.drawString(client.font, label, pos.x() + 8, pos.y() + 6, text, false);
         }
 
         if (ModuleManager.get().get("fps") instanceof FpsModule fps && fps.enabled()) {
             String value = client.getFps() + " FPS";
+            var pos = HudLayoutManager.get().position("fps");
             int width = client.font.width(value) + 16;
-            Render2D.roundedRect(graphics, 8, y, width, 18, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, 16, y + 5, muted, false);
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 18, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 5, muted, false);
         }
 
         if (ModuleManager.get().get("coordinates") instanceof CoordinatesModule coordinates && coordinates.enabled()) {
             var player = client.player;
             String value = "XYZ  " + player.getBlockX() + "  " + player.getBlockY() + "  " + player.getBlockZ();
             int width = client.font.width(value) + 16;
-            int x = 8;
-            int bottomY = client.getWindow().getGuiScaledHeight() - 28;
-            Render2D.roundedRect(graphics, x, bottomY, width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, x + 8, bottomY + 6, text, false);
+            var pos = HudLayoutManager.get().position("coordinates");
+            int drawY = pos.y() < 0 ? client.getWindow().getGuiScaledHeight() + pos.y() : pos.y();
+            Render2D.roundedRect(graphics, pos.x(), drawY, width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, drawY + 6, text, false);
         }
     }
 }

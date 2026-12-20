@@ -38,6 +38,7 @@ public final class ClickGuiScreen extends Screen {
     private int scroll;
     private boolean searchFocused;
     private int lastLanguageVersion = -1;
+    private final long openedAt = System.nanoTime();
 
     public ClickGuiScreen() {
         super(Component.literal("BurnVisuals"));
@@ -105,8 +106,11 @@ public final class ClickGuiScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         int x = left(), y = top();
+        float intro = Math.min(1.0f, (System.nanoTime() - openedAt) / 260_000_000.0f);
+        float eased = 1.0f - (float) Math.pow(1.0f - intro, 3.0);
         int accent = ThemeManager.get().accent1();
         g.fill(0, 0, width, height, 0xB8000000);
+        Render2D.pushTranslate(g, 0, Math.round((1.0f - eased) * 12.0f));
 
         Render2D.shadow(g, x, y, PANEL_W, PANEL_H, 13, 1.0f);
         Render2D.roundedRect(g, x, y, PANEL_W, PANEL_H, 13, 0xF00F1116);
@@ -114,7 +118,11 @@ public final class ClickGuiScreen extends Screen {
         Render2D.rect(g, x + SIDEBAR_W - 12, y + 12, 12, PANEL_H - 24, 0xFF14171D);
         Render2D.rect(g, x + SIDEBAR_W, y + 18, 1, PANEL_H - 36, 0xFF282C34);
 
-        // Brand block
+        // Animated top accent and brand block
+        float pulse = 0.72f + 0.28f * (float) Math.sin(System.nanoTime() / 420_000_000.0);
+        Render2D.roundedGradientH(g, x + 14, y + 2, PANEL_W - 28, 2, 1,
+                com.burnvisuals.core.theme.ColorUtils.mulAlpha(accent, pulse),
+                com.burnvisuals.core.theme.ColorUtils.mulAlpha(0xFFFFA36C, pulse));
         Render2D.roundedRect(g, x + 17, y + 18, 32, 32, 9, accent);
         g.drawString(font, "B", x + 28, y + 29, 0xFF17191E, false);
         g.drawString(font, "BurnVisuals", x + 58, y + 21, 0xFFF4F5F7, false);
@@ -203,6 +211,7 @@ public final class ClickGuiScreen extends Screen {
 
         g.drawString(font, "RIGHT SHIFT  /  ESC", x + PANEL_W - 142, y + PANEL_H - 17,
                 0xFF68717D, false);
+        Render2D.popTransform(g);
         super.render(g, mouseX, mouseY, partialTick);
     }
 

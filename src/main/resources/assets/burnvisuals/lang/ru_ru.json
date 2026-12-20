@@ -1,8 +1,15 @@
 {
-  "category.hud": "Интерфейс",
+  "category.hud": "HUD",
   "category.visuals": "Визуальные эффекты",
   "category.world": "Мир",
   "category.utilities": "Утилиты",
   "category.theme": "Тема",
-  "category.configs": "Конфигурации"
+  "category.configs": "Конфигурации",
+  "module.watermark.name": "Watermark",
+  "module.watermark.desc": "Displays a compact BurnVisuals label.",
+  "module.fps.name": "FPS",
+  "module.fps.desc": "Displays the current client frame rate.",
+  "module.coordinates.name": "Coordinates",
+  "module.coordinates.desc": "Displays your current block coordinates.",
+  "setting.label": "Label"
 }

@@ -88,15 +88,27 @@ public final class HudModuleRegistry {
         if (ModuleManager.get().get("watermark") instanceof WatermarkModule watermark && watermark.enabled()) {
             String label = watermark.label();
             var pos = HudLayoutManager.get().position("watermark");
-            int width = client.font.width(label) + 16;
+            boolean showIcon = watermark.icon();
+            int textX = pos.x() + (showIcon ? 29 : 10);
+            int width = client.font.width(label) + (showIcon ? 37 : 20);
+            int height = 24;
             if (watermark.background()) {
-                Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+                Render2D.shadow(graphics, pos.x(), pos.y(), width, height, 7, 0.55f);
+                Render2D.roundedRect(graphics, pos.x(), pos.y(), width, height, 7, 0xD9101520);
+                Render2D.outline(graphics, pos.x(), pos.y(), width, height, 7, 1, 0x403D4B60);
+                Render2D.rect(graphics, pos.x() + 7, pos.y() + 2, Math.max(1, width - 14), 1, 0x18FFFFFF);
             }
-            int textX = pos.x() + 8;
             if (watermark.accentBar()) {
-                Render2D.rect(graphics, pos.x(), pos.y() + 3, 2, 14, accent);
+                Render2D.roundedRect(graphics, pos.x(), pos.y() + 5, 2, 14, 1, accent);
             }
-            graphics.drawString(client.font, label, textX, pos.y() + 6, text, false);
+            if (showIcon) {
+                int iconX = pos.x() + 8;
+                int iconY = pos.y() + 5;
+                Render2D.circle(graphics, iconX + 7, iconY + 7, 7, 0xFF263448);
+                Render2D.circle(graphics, iconX + 7, iconY + 7, 5, accent);
+                graphics.drawString(client.font, "B", iconX + 4, iconY + 3, 0xFFFFFFFF, true);
+            }
+            graphics.drawString(client.font, label, textX, pos.y() + 8, text, true);
         }
 
         if (ModuleManager.get().get("fps") instanceof FpsModule fps && fps.enabled()) {

@@ -67,15 +67,28 @@ public final class HudLayoutManager implements ConfigSection {
         return root;
     }
 
+    private static void migrateAnchor(JsonObject root, String id, int oldY, int newX, int newY) {
+        if (!root.has(id) || !root.get(id).isJsonObject()) return;
+        JsonObject point = root.getAsJsonObject(id);
+        if (point.has("y") && point.get("y").getAsInt() == oldY) {
+            point.addProperty("x", newX);
+            point.addProperty("y", newY);
+        }
+    }
+
     @Override public void load(JsonObject root) {
         // Older configs placed coordinates at the bottom-left. Reserve that slot
         // for the newly added CPS widget while preserving explicitly edited layouts.
-        if (!root.has("cps") && root.has("coordinates") && root.get("coordinates").isJsonObject()) {
+        if (root.has("coordinates") && root.get("coordinates").isJsonObject()) {
             JsonObject oldCoordinates = root.getAsJsonObject("coordinates");
-            if (oldCoordinates.has("y") && oldCoordinates.get("y").getAsInt() == -28) {
-                oldCoordinates.addProperty("y", -52);
+            if (oldCoordinates.has("y")) {
+                int oldY = oldCoordinates.get("y").getAsInt();
+                if (oldY == -28 || oldY == -52) oldCoordinates.addProperty("y", -130);
             }
         }
+        migrateAnchor(root, "keystrokes", 383, 8, -90);
+        migrateAnchor(root, "compass", 462, -188, 42);
+        migrateAnchor(root, "inventory_preview", 510, -190, -70);
         if (root.has("hud_scale") && root.get("hud_scale").isJsonPrimitive()) {
             try { setHudScale(root.get("hud_scale").getAsFloat()); } catch (RuntimeException ignored) { }
         }

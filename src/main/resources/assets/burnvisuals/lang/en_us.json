@@ -100,5 +100,9 @@
   "module.china_hat.desc": "Renders a configurable cone hat above your character.",
   "setting.china_hat_radius": "Hat radius",
   "setting.china_hat_height": "Hat height",
-  "setting.china_hat_color": "Hat colour"
+  "setting.china_hat_color": "Hat colour",
+  "module.particle_effects.name": "Particle Effects",
+  "module.particle_effects.desc": "Emits configurable cosmetic particles while you move.",
+  "setting.particle_effect_style": "Particle style",
+  "setting.particle_effect_amount": "Particle amount"
 }

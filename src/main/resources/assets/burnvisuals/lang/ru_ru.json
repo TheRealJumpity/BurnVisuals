@@ -26,5 +26,9 @@
   "module.totem_counter.desc": "Показывает количество тотемов в инвентаре.",
   "module.armor_status.name": "Прочность брони",
   "module.armor_status.desc": "Показывает оставшуюся прочность надетой брони в процентах.",
+  "module.world_time.name": "Время мира",
+  "module.world_time.desc": "Показывает текущее игровое время мира.",
+  "module.light_level.name": "Уровень света",
+  "module.light_level.desc": "Показывает уровень освещения в текущей позиции.",
   "setting.label": "Label"
 }

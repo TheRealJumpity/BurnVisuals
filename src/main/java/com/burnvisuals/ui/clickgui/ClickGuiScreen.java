@@ -173,14 +173,19 @@ public final class ClickGuiScreen extends Screen {
         }
 
         // Rail footer
-        int footerY = y + ph - 91;
+        int footerY = y + ph - 120;
         Render2D.rect(g, x + 17, footerY, sw - 34, 1, 0xFF292E37);
-        g.drawString(font, "CUSTOMIZE", x + 19, footerY + 14, 0xFF737D8B, false);
-        Render2D.roundedRect(g, x + 12, footerY + 31, sw - 24, 39, 8, 0xFF242A33);
-        Render2D.roundedRect(g, x + 20, footerY + 39, 22, 22, 6, 0xFF3B2A22);
-        g.drawString(font, "HUD", x + 24, footerY + 46, 0xFFFFB68A, false);
-        g.drawString(font, sw > 130 ? "HUD EDITOR" : "EDIT", x + (sw > 130 ? 51 : 18),
-                footerY + 45, 0xFFE0E4EA, false);
+        g.drawString(font, "CUSTOMIZE", x + 19, footerY + 8, 0xFF737D8B, false);
+        Render2D.roundedRect(g, x + 12, footerY + 23, sw - 24, 31, 7, 0xFF242A33);
+        Render2D.roundedRect(g, x + 19, footerY + 29, 19, 19, 5, 0xFF3B2A22);
+        g.drawString(font, "WP", x + 21, footerY + 35, 0xFFFFB68A, false);
+        g.drawString(font, sw > 130 ? "WAYPOINTS" : "MARK", x + (sw > 130 ? 45 : 41),
+                footerY + 35, 0xFFE0E4EA, false);
+        Render2D.roundedRect(g, x + 12, footerY + 60, sw - 24, 31, 7, 0xFF242A33);
+        Render2D.roundedRect(g, x + 19, footerY + 66, 19, 19, 5, 0xFF3B2A22);
+        g.drawString(font, "HUD", x + 21, footerY + 72, 0xFFFFB68A, false);
+        g.drawString(font, sw > 130 ? "HUD EDITOR" : "EDIT", x + (sw > 130 ? 45 : 41),
+                footerY + 72, 0xFFE0E4EA, false);
 
         // Workspace heading
         g.drawString(font, LanguageManager.get().tr(category.translationKey()), cx, y + 23,
@@ -288,9 +293,13 @@ public final class ClickGuiScreen extends Screen {
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
         double mx = event.x(), my = event.y();
         int x = left(), y = top(), sw = sidebarWidth();
-        int footerY = y + panelHeight() - 91;
+        int footerY = y + panelHeight() - 120;
 
-        if (Render2D.hovered(mx, my, x + 12, footerY + 31, sw - 24, 39)) {
+        if (Render2D.hovered(mx, my, x + 12, footerY + 23, sw - 24, 31)) {
+            minecraft.setScreen(new WaypointsScreen());
+            return true;
+        }
+        if (Render2D.hovered(mx, my, x + 12, footerY + 60, sw - 24, 31)) {
             minecraft.setScreen(new HudEditorScreen());
             return true;
         }

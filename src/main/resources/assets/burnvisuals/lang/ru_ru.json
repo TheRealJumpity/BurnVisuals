@@ -58,5 +58,9 @@
   "setting.target_ring_thickness": "Толщина кольца",
   "setting.target_ring_color": "Цвет кольца",
   "setting.target_info_health": "Показывать здоровье цели",
-  "setting.watermark_icon": "Показывать значок бренда"
+  "setting.watermark_icon": "Показывать значок бренда",
+  "module.player_cards.name": "Карточки игроков",
+  "module.player_cards.desc": "Показывает карточки ближайших игроков в прямой видимости.",
+  "setting.player_cards_distance": "Максимальная дистанция",
+  "setting.player_cards_health": "Показывать здоровье"
 }

@@ -74,7 +74,7 @@ public final class WaypointsScreen extends Screen {
             var player = Minecraft.getInstance().player;
             var level = Minecraft.getInstance().level;
             if (player != null && level != null && WaypointManager.get().add(input,
-                    player.getBlockX(), player.getBlockY(), player.getBlockZ(), level.dimension().location().toString())) {
+                    player.getBlockX(), player.getBlockY(), player.getBlockZ(), level.dimension().toString())) {
                 ConfigManager.get().saveActive();
                 input = "Waypoint " + (WaypointManager.get().all().size() + 1);
             }

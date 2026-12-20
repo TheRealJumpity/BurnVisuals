@@ -42,6 +42,7 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("keystrokes", new Position(8, 383));
         positions.put("compass", new Position(8, 462));
         positions.put("inventory_preview", new Position(8, 497));
+        positions.put("cps", new Position(8, 536));
     }
 
     public Position position(String id) {

@@ -8,6 +8,8 @@ import com.burnvisuals.module.setting.Setting;
 /** Small client-side identity label. */
 public final class WatermarkModule extends Module {
     private final Setting.TextValue label = add(new Setting.TextValue("label", "BurnVisuals", 24));
+    private final Setting.BooleanValue background = add(new Setting.BooleanValue("watermark_background", true));
+    private final Setting.BooleanValue accentBar = add(new Setting.BooleanValue("watermark_accent_bar", true));
 
     public WatermarkModule() {
         super(ModuleIds.WATERMARK, Category.HUD, 0);
@@ -15,4 +17,6 @@ public final class WatermarkModule extends Module {
     }
 
     public String label() { return label.get(); }
+    public boolean background() { return background.get(); }
+    public boolean accentBar() { return accentBar.get(); }
 }

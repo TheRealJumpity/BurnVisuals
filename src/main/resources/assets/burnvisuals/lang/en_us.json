@@ -77,5 +77,10 @@
   "module.cps.desc": "Displays live left and right mouse clicks per second.",
   "module.waypoints.name": "Waypoints",
   "module.waypoints.desc": "Saves local coordinates and displays the nearest waypoint.",
-  "setting.waypoints_coordinates": "Show waypoint coordinates"
+  "setting.waypoints_coordinates": "Show waypoint coordinates",
+  "module.jump_circles.name": "Jump Circles",
+  "module.jump_circles.desc": "Draws expanding depth-tested rings when you jump.",
+  "setting.jump_circle_radius": "Ring radius",
+  "setting.jump_circle_duration": "Fade duration",
+  "setting.jump_circle_color": "Ring colour"
 }

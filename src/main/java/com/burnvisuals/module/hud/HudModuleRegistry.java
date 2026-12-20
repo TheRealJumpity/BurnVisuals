@@ -8,6 +8,7 @@ import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.module.world.DimensionModule;
 import com.burnvisuals.module.hud.PotionEffectsModule;
 import com.burnvisuals.module.hud.HeldItemModule;
+import com.burnvisuals.module.hud.NearbyEntitiesModule;
 import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.render.Render2D;
 
@@ -32,6 +33,7 @@ public final class HudModuleRegistry {
         modules.register(new ArmorStatusModule());
         modules.register(new PotionEffectsModule());
         modules.register(new HeldItemModule());
+        modules.register(new NearbyEntitiesModule());
         modules.register(new CrosshairDotModule());
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
@@ -211,6 +213,19 @@ public final class HudModuleRegistry {
                 value += "  " + percent + "%";
             }
             var pos = HudLayoutManager.get().position("held_item");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("nearby_entities") instanceof NearbyEntitiesModule nearby && nearby.enabled()) {
+            int count = client.level.getEntitiesOfClass(
+                    net.minecraft.world.entity.LivingEntity.class,
+                    client.player.getBoundingBox().inflate(32.0),
+                    entity -> entity != client.player && entity.isAlive()
+            ).size();
+            String value = "Nearby  " + count;
+            var pos = HudLayoutManager.get().position("nearby_entities");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);

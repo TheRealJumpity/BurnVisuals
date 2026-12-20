@@ -30,5 +30,9 @@
   "module.world_time.desc": "Displays the current in-game world time.",
   "module.light_level.name": "Light Level",
   "module.light_level.desc": "Displays the local light level at your position.",
+  "module.weather.name": "Weather",
+  "module.weather.desc": "Displays the current world weather state.",
+  "module.chunk.name": "Chunk Coordinates",
+  "module.chunk.desc": "Displays the chunk coordinates of your current position.",
   "setting.label": "Label"
 }

@@ -1,0 +1,62 @@
+package com.burnvisuals.module.hud;
+
+import com.burnvisuals.core.theme.ThemeManager;
+import com.burnvisuals.module.ModuleManager;
+import com.burnvisuals.render.Render2D;
+
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+/** Registers the first functional HUD modules and their single HUD render layer. */
+public final class HudModuleRegistry {
+    private HudModuleRegistry() { }
+
+    public static void initialize() {
+        ModuleManager modules = ModuleManager.get();
+        modules.register(new WatermarkModule());
+        modules.register(new FpsModule());
+        modules.register(new CoordinatesModule());
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
+                (graphics, deltaTracker) -> render(graphics)
+        );
+    }
+
+    private static void render(net.minecraft.client.gui.GuiGraphics graphics) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.level == null || client.options.hideGui) return;
+
+        int accent = ThemeManager.get().accent1();
+        int text = ThemeManager.get().text();
+        int muted = ThemeManager.get().muted();
+        int y = 8;
+
+        if (ModuleManager.get().get("watermark") instanceof WatermarkModule watermark && watermark.enabled()) {
+            String label = watermark.label();
+            int width = client.font.width(label) + 16;
+            Render2D.roundedRect(graphics, 8, y, width, 20, 5, 0xB9151B26);
+            Render2D.rect(graphics, 8, y + 3, 2, 14, accent);
+            graphics.drawString(client.font, label, 16, y + 6, text, false);
+            y += 25;
+        }
+
+        if (ModuleManager.get().get("fps") instanceof FpsModule fps && fps.enabled()) {
+            String value = client.getFps() + " FPS";
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, 8, y, width, 18, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, 16, y + 5, muted, false);
+        }
+
+        if (ModuleManager.get().get("coordinates") instanceof CoordinatesModule coordinates && coordinates.enabled()) {
+            var player = client.player;
+            String value = "XYZ  " + player.getBlockX() + "  " + player.getBlockY() + "  " + player.getBlockZ();
+            int width = client.font.width(value) + 16;
+            int x = 8;
+            int bottomY = client.getWindow().getGuiScaledHeight() - 28;
+            Render2D.roundedRect(graphics, x, bottomY, width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, x + 8, bottomY + 6, text, false);
+        }
+    }
+}

@@ -12,6 +12,8 @@ public final class ModuleIds {
 
     // ---- HUD ----
     public static final String WATERMARK = "watermark";
+    public static final String FPS = "fps";
+    public static final String COORDINATES = "coordinates";
     public static final String TARGET_HUD = "targethud";
     public static final String KEYBINDS = "keybinds";
     public static final String INVENTORY_HUD = "inventory_hud";

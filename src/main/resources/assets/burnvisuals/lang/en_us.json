@@ -58,5 +58,9 @@
   "setting.target_ring_thickness": "Ring thickness",
   "setting.target_ring_color": "Ring colour",
   "setting.target_info_health": "Show target health",
-  "setting.watermark_icon": "Show brand icon"
+  "setting.watermark_icon": "Show brand icon",
+  "module.player_cards.name": "Player Cards",
+  "module.player_cards.desc": "Shows compact cards for nearby players in direct line of sight.",
+  "setting.player_cards_distance": "Maximum distance",
+  "setting.player_cards_health": "Show health"
 }

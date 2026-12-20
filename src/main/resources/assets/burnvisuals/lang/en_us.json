@@ -74,5 +74,8 @@
   "module.inventory_preview.desc": "Shows your hotbar and equipped armour in a compact panel.",
   "setting.inventory_preview_armor": "Show armour row",
   "module.cps.name": "CPS",
-  "module.cps.desc": "Displays live left and right mouse clicks per second."
+  "module.cps.desc": "Displays live left and right mouse clicks per second.",
+  "module.waypoints.name": "Waypoints",
+  "module.waypoints.desc": "Saves local coordinates and displays the nearest waypoint.",
+  "setting.waypoints_coordinates": "Show waypoint coordinates"
 }

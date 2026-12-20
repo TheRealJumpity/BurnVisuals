@@ -155,12 +155,12 @@ public final class ConfigScreen extends Screen {
 
         if (compact) {
             int actionY = y + h - 73;
-            int gap = 5;
-            int buttonW = Math.max(40, (mw - gap * 3) / 4);
+            int compactGap = 5;
+            int buttonW = Math.max(40, (mw - compactGap * 3) / 4);
             drawButton(g, mx, actionY, buttonW, 32, "LOAD", true);
-            drawButton(g, mx + buttonW + gap, actionY, buttonW, 32, "SAVE", false);
-            drawButton(g, mx + (buttonW + gap) * 2, actionY, buttonW, 32, "DEL", false);
-            drawButton(g, mx + (buttonW + gap) * 3, actionY, buttonW, 32, "FOLDER", false);
+            drawButton(g, mx + buttonW + compactGap, actionY, buttonW, 32, "SAVE", false);
+            drawButton(g, mx + (buttonW + compactGap) * 2, actionY, buttonW, 32, "DEL", false);
+            drawButton(g, mx + (buttonW + compactGap) * 3, actionY, buttonW, 32, "FOLDER", false);
         } else {
             int dx = mx + listW + 14;
             int dy = sectionY;
@@ -250,19 +250,19 @@ public final class ConfigScreen extends Screen {
 
         if (compact) {
             int actionY = y + panelHeight() - 73;
-            int gap = 5;
-            int buttonW = Math.max(40, (mw - gap * 3) / 4);
+            int compactGap = 5;
+            int buttonW = Math.max(40, (mw - compactGap * 3) / 4);
             if (selected != null && Render2D.hovered(event.x(), event.y(), mx, actionY, buttonW, 32)) {
                 ConfigManager.get().load(selected); return true;
             }
-            if (selected != null && Render2D.hovered(event.x(), event.y(), mx + buttonW + gap, actionY, buttonW, 32)) {
+            if (selected != null && Render2D.hovered(event.x(), event.y(), mx + buttonW + compactGap, actionY, buttonW, 32)) {
                 ConfigManager.get().save(selected); return true;
             }
             if (selected != null && !selected.equals(ConfigManager.DEFAULT_NAME)
-                    && Render2D.hovered(event.x(), event.y(), mx + (buttonW + gap) * 2, actionY, buttonW, 32)) {
+                    && Render2D.hovered(event.x(), event.y(), mx + (buttonW + compactGap) * 2, actionY, buttonW, 32)) {
                 ConfigManager.get().delete(selected); selected = ConfigManager.get().activeName(); return true;
             }
-            if (Render2D.hovered(event.x(), event.y(), mx + (buttonW + gap) * 3, actionY, buttonW, 32)) {
+            if (Render2D.hovered(event.x(), event.y(), mx + (buttonW + compactGap) * 3, actionY, buttonW, 32)) {
                 ConfigManager.get().openFolder(); return true;
             }
         } else {

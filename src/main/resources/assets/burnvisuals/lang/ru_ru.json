@@ -36,5 +36,7 @@
   "module.chunk.desc": "Показывает координаты чанка в текущей позиции.",
   "module.dimension.name": "Измерение",
   "module.dimension.desc": "Показывает текущее измерение Minecraft.",
+  "module.nearby_entities.name": "Сущности рядом",
+  "module.nearby_entities.desc": "Считает живых сущностей в радиусе 32 блоков.",
   "setting.label": "Label"
 }

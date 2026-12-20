@@ -86,5 +86,19 @@
   "module.zoom.name": "Zoom",
   "module.zoom.desc": "Temporarily narrows your field of view. Default key: C.",
   "setting.zoom_fov": "Zoom field of view",
-  "setting.potion_effects_rows": "Maximum visible effects"
+  "setting.potion_effects_rows": "Maximum visible effects",
+  "module.player_trail.name": "Player Trail",
+  "module.player_trail.desc": "Leaves a fading ribbon trail behind your character.",
+  "setting.player_trail_length": "Trail lifetime",
+  "setting.player_trail_width": "Trail width",
+  "setting.player_trail_color": "Trail colour",
+  "module.wings.name": "Wings",
+  "module.wings.desc": "Renders animated-looking feather wings on your character.",
+  "setting.wings_size": "Wing size",
+  "setting.wings_color": "Wing colour",
+  "module.china_hat.name": "China Hat",
+  "module.china_hat.desc": "Renders a configurable cone hat above your character.",
+  "setting.china_hat_radius": "Hat radius",
+  "setting.china_hat_height": "Hat height",
+  "setting.china_hat_color": "Hat colour"
 }

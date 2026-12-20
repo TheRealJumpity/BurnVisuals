@@ -85,5 +85,6 @@
   "setting.jump_circle_color": "Ring colour",
   "module.zoom.name": "Zoom",
   "module.zoom.desc": "Temporarily narrows your field of view. Default key: C.",
-  "setting.zoom_fov": "Zoom field of view"
+  "setting.zoom_fov": "Zoom field of view",
+  "setting.potion_effects_rows": "Maximum visible effects"
 }

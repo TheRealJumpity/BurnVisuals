@@ -34,7 +34,7 @@ public final class ClickGuiScreen extends Screen {
     private static final int CARD_GAP = 10;
     private static final Category[] NAV = {
             Category.HUD, Category.VISUALS, Category.WORLD,
-            Category.UTILITIES, Category.THEME, Category.CONFIGS
+            Category.UTILITIES, Category.CONFIGS
     };
 
     private Category category = Category.HUD;
@@ -125,7 +125,7 @@ public final class ClickGuiScreen extends Screen {
         Render2D.rect(g, x + 15, y + 72, sw - 30, 1, 0xFF2B313A);
         g.drawString(font, "LIBRARY", x + 19, y + 88, 0xFF737D8B, false);
 
-        int gap = Math.min(sw > 130 ? 47 : 42, Math.max(30, (ph - 240) / 5));
+        int gap = Math.min(sw > 130 ? 49 : 43, Math.max(34, (ph - 250) / 4));
         for (int i = 0; i < NAV.length; i++) {
             Category item = NAV[i];
             int rowY = y + 108 + i * gap;
@@ -206,7 +206,7 @@ public final class ClickGuiScreen extends Screen {
 
         // Search and quick actions.
         int searchY = y + 91;
-        int searchW = Math.max(70, cw - 104);
+        int searchW = Math.max(70, cw - 150);
         Render2D.roundedRect(g, cx, searchY, searchW, 36, 8, searchFocused ? 0xFF262D37 : 0xFF1A2028);
         Render2D.outline(g, cx, searchY, searchW, 36, 8, 1, searchFocused ? accent : 0xFF303844);
         Render2D.circle(g, cx + 15, searchY + 16, 4, 0xFF8993A1);
@@ -214,9 +214,13 @@ public final class ClickGuiScreen extends Screen {
         Render2D.line(g, cx + 18, searchY + 19, cx + 21, searchY + 22, 0xFF8993A1);
         g.drawString(font, search.isEmpty() ? "Search modules..." : fitted(search, searchW - 38),
                 cx + 29, searchY + 14, search.isEmpty() ? 0xFF737D8B : 0xFFE7EAF0, false);
-        int resetX = cx + cw - 91;
-        Render2D.roundedRect(g, resetX, searchY, 91, 36, 8, 0xFF242B35);
-        g.drawCenteredString(font, "CLEAR", resetX + 45, searchY + 14, 0xFFB7C0CC);
+        int resetX = cx + cw - 139;
+        Render2D.roundedRect(g, resetX, searchY, 64, 36, 8, 0xFF242B35);
+        g.drawCenteredString(font, "CLEAR", resetX + 32, searchY + 14, 0xFFB7C0CC);
+        int themeX = cx + cw - 67;
+        Render2D.roundedRect(g, themeX, searchY, 67, 36, 8, 0xFF242B35);
+        Render2D.roundedGradientH(g, themeX + 10, searchY + 10, 14, 14, 4, accent, 0xFFFFA16D);
+        g.drawString(font, "THEME", themeX + 29, searchY + 14, 0xFFDDE2E9, false);
 
         int countY = y + 145;
         g.drawString(font, "AVAILABLE MODULES", cx, countY, 0xFF737D8B, false);
@@ -306,12 +310,11 @@ public final class ClickGuiScreen extends Screen {
             }
         }
 
-        int navGap = Math.min(sw > 130 ? 47 : 42, Math.max(30, (ph - 240) / 5));
+        int navGap = Math.min(sw > 130 ? 49 : 43, Math.max(34, (ph - 250) / 4));
         for (int i = 0; i < NAV.length; i++) {
             int rowY = y + 108 + i * navGap;
             if (Render2D.hovered(mx, my, x + 10, rowY, sw - 20, 37)) {
-                if (NAV[i] == Category.THEME) { minecraft.setScreen(new ThemeScreen()); return true; }
-                if (NAV[i] == Category.CONFIGS) { minecraft.setScreen(new ConfigScreen()); return true; }
+                        if (NAV[i] == Category.CONFIGS) { minecraft.setScreen(new ConfigScreen()); return true; }
                 category = NAV[i];
                 scroll = 0;
                 searchFocused = false;
@@ -321,15 +324,19 @@ public final class ClickGuiScreen extends Screen {
         }
 
         int cx = contentX(), cw = contentW(), searchY = y + 91;
-        int searchW = Math.max(70, cw - 104);
+        int searchW = Math.max(70, cw - 150);
         if (Render2D.hovered(mx, my, cx, searchY, searchW, 36)) {
             searchFocused = true;
             return true;
         }
-        if (Render2D.hovered(mx, my, cx + cw - 91, searchY, 91, 36)) {
+        if (Render2D.hovered(mx, my, cx + cw - 139, searchY, 64, 36)) {
             search = "";
             searchFocused = false;
             refresh();
+            return true;
+        }
+        if (Render2D.hovered(mx, my, cx + cw - 67, searchY, 67, 36)) {
+            minecraft.setScreen(new ThemeScreen());
             return true;
         }
 

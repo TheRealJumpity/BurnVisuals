@@ -43,5 +43,8 @@
   "setting.target_info_distance": "Show distance",
   "setting.label": "Label",
   "setting.crosshair_dot_shape": "Dot shape",
-  "setting.crosshair_dot_color": "Dot colour"
+  "setting.crosshair_dot_color": "Dot colour",
+  "setting.weather_detail": "Weather label",
+  "setting.chunk_vertical": "Show vertical chunk",
+  "setting.dimension_format": "Dimension label"
 }

@@ -2,6 +2,7 @@ package com.burnvisuals.module.visuals;
 
 import com.burnvisuals.module.Category;
 import com.burnvisuals.module.Module;
+import com.burnvisuals.module.ModuleIds;
 import com.burnvisuals.module.setting.Setting;
 import net.minecraft.client.Minecraft;
 
@@ -10,7 +11,7 @@ public final class ZoomModule extends Module {
     private final Setting.NumberValue zoomFov = add(new Setting.NumberValue("zoom_fov", 30, 15, 70, 1));
     private int previousFov = -1;
 
-    public ZoomModule() { super("zoom", Category.VISUALS, org.lwjgl.glfw.GLFW.GLFW_KEY_C); }
+    public ZoomModule() { super(ModuleIds.ZOOM, Category.VISUALS, org.lwjgl.glfw.GLFW.GLFW_KEY_C); }
 
     public int zoomFov() { return zoomFov.get().intValue(); }
 

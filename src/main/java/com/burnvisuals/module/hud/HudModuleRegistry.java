@@ -7,6 +7,7 @@ import com.burnvisuals.module.visuals.CrosshairDotModule;
 import com.burnvisuals.module.visuals.CrosshairTargetRingModule;
 import com.burnvisuals.module.visuals.PlayerCardsModule;
 import com.burnvisuals.module.visuals.JumpCirclesModule;
+import com.burnvisuals.module.visuals.ZoomModule;
 import com.burnvisuals.render.JumpCircleRenderer;
 import com.burnvisuals.module.world.WeatherModule;
 import com.burnvisuals.module.world.ChunkModule;
@@ -49,6 +50,7 @@ public final class HudModuleRegistry {
         modules.register(new CrosshairTargetRingModule());
         modules.register(new PlayerCardsModule());
         modules.register(new JumpCirclesModule());
+        modules.register(new ZoomModule());
         JumpCircleRenderer.initialize();
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());

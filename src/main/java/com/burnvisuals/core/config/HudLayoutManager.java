@@ -21,6 +21,8 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("biome", new Position(8, 83));
         positions.put("ping", new Position(8, 108));
         positions.put("speed", new Position(8, 133));
+        positions.put("totem_counter", new Position(8, 158));
+        positions.put("armor_status", new Position(8, 183));
     }
 
     public Position position(String id) {

@@ -57,5 +57,6 @@
   "setting.target_ring_radius": "Ring radius",
   "setting.target_ring_thickness": "Ring thickness",
   "setting.target_ring_color": "Ring colour",
-  "setting.target_info_health": "Show target health"
+  "setting.target_info_health": "Show target health",
+  "setting.watermark_icon": "Show brand icon"
 }

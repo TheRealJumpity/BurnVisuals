@@ -100,5 +100,9 @@
   "module.china_hat.desc": "Отображает настраиваемую коническую шляпу над персонажем.",
   "setting.china_hat_radius": "Радиус шляпы",
   "setting.china_hat_height": "Высота шляпы",
-  "setting.china_hat_color": "Цвет шляпы"
+  "setting.china_hat_color": "Цвет шляпы",
+  "module.particle_effects.name": "Эффекты частиц",
+  "module.particle_effects.desc": "Создаёт настраиваемые декоративные частицы во время движения.",
+  "setting.particle_effect_style": "Тип частиц",
+  "setting.particle_effect_amount": "Количество частиц"
 }

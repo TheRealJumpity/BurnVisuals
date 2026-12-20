@@ -64,10 +64,15 @@ public final class HudModuleRegistry {
             float centerY = client.getWindow().getGuiScaledHeight() * 0.5f;
             if (dot.square()) {
                 float size = dot.radius() * 2.0f;
+                if (dot.outline()) {
+                    Render2D.rect(graphics, Math.round(centerX - dot.radius() - 1),
+                            Math.round(centerY - dot.radius() - 1), Math.round(size + 2),
+                            Math.round(size + 2), 0xFF000000);
+                }
                 Render2D.rect(graphics, Math.round(centerX - dot.radius()),
-                        Math.round(centerY - dot.radius()), Math.round(size), Math.round(size),
-                        dot.color());
+                        Math.round(centerY - dot.radius()), Math.round(size), Math.round(size), dot.color());
             } else {
+                if (dot.outline()) Render2D.circle(graphics, centerX, centerY, dot.radius() + 1.0f, 0xFF000000);
                 Render2D.circle(graphics, centerX, centerY, dot.radius(), dot.color());
             }
         }

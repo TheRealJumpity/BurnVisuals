@@ -18,6 +18,8 @@ public final class HudModuleRegistry {
         modules.register(new WatermarkModule());
         modules.register(new FpsModule());
         modules.register(new CoordinatesModule());
+        modules.register(new DirectionModule());
+        modules.register(new BiomeModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
@@ -60,5 +62,23 @@ public final class HudModuleRegistry {
             Render2D.roundedRect(graphics, pos.x(), drawY, width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, drawY + 6, text, false);
         }
+        if (ModuleManager.get().get("direction") instanceof DirectionModule direction && direction.enabled()) {
+            String value = "Facing  " + client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
+            var pos = HudLayoutManager.get().position("direction");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, text, false);
+        }
+
+        if (ModuleManager.get().get("biome") instanceof BiomeModule biome && biome.enabled()) {
+            String biomeName = client.level.getBiome(client.player.blockPosition()).unwrapKey()
+                    .map(key -> key.location().getPath().replace('_', ' ')).orElse("unknown");
+            String value = "Biome  " + biomeName;
+            var pos = HudLayoutManager.get().position("biome");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
     }
 }

@@ -43,7 +43,7 @@ The current rebuild adds a larger set of usable client features:
 - **World presentation:** animated, depth-tested jump circles that remain occluded by terrain.
 - **Camera:** configurable zoom on the C key, restoring the user's original FOV when disabled.
 - **Waypoints:** up to 32 named local coordinates, persistent per-config storage and nearest-waypoint distance display.
-- **Visual Studio:** six built-in palettes, animated accent modes, HUD corner styling and GUI scale.
+- **Visual Studio:** six built-in palettes, animated accent modes, GUI scale and adjustable entrance speed.
 - **Config manager:** create, save, load and delete local profiles from the ClickGUI.
 
 The HUD editor includes the new draggable widgets. Theme Studio, Configs and Waypoints have dedicated screens. These features are being built and verified in the visual-suite rebuild pull request.

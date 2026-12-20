@@ -9,11 +9,13 @@ import com.burnvisuals.module.visuals.PlayerCardsModule;
 import com.burnvisuals.module.world.WeatherModule;
 import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.module.world.DimensionModule;
+import com.burnvisuals.module.world.WaypointsModule;
 import com.burnvisuals.module.hud.PotionEffectsModule;
 import com.burnvisuals.module.hud.HeldItemModule;
 import com.burnvisuals.module.hud.NearbyEntitiesModule;
 import com.burnvisuals.module.hud.TargetInfoModule;
 import com.burnvisuals.core.config.HudLayoutManager;
+import com.burnvisuals.core.config.WaypointManager;
 import com.burnvisuals.render.Render2D;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -51,6 +53,7 @@ public final class HudModuleRegistry {
         modules.register(new CompassModule());
         modules.register(new InventoryPreviewModule());
         modules.register(new CpsModule());
+        modules.register(new WaypointsModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
@@ -228,6 +231,32 @@ public final class HudModuleRegistry {
                 int mouseY = pos.y() + (tile + gap) * 2 + (keys.showSpace() ? 13 : 0);
                 drawKey(graphics, client, pos.x(), mouseY, 29, "LMB", leftDown, accent);
                 drawKey(graphics, client, pos.x() + 32, mouseY, 29, "RMB", rightDown, accent);
+            }
+        }
+
+        if (ModuleManager.get().get("waypoints") instanceof WaypointsModule waypoints && waypoints.enabled()) {
+            var nearest = WaypointManager.get().all().stream()
+                    .filter(point -> point.dimension().equals(client.level.dimension().location().toString()))
+                    .min(java.util.Comparator.comparingDouble(point -> {
+                        double dx = point.x() + 0.5 - client.player.getX();
+                        double dz = point.z() + 0.5 - client.player.getZ();
+                        return dx * dx + dz * dz;
+                    })).orElse(null);
+            if (nearest != null) {
+                double dx = nearest.x() + 0.5 - client.player.getX();
+                double dz = nearest.z() + 0.5 - client.player.getZ();
+                double distance = Math.sqrt(dx * dx + dz * dz);
+                int panelX = client.getWindow().getGuiScaledWidth() - 190;
+                int panelY = 8;
+                Render2D.roundedRect(graphics, panelX, panelY, 180, waypoints.showCoordinates() ? 42 : 28, 7, 0xD9151B26);
+                Render2D.roundedRect(graphics, panelX, panelY + 6, 2, 16, 1, accent);
+                graphics.drawString(client.font, nearest.name(), panelX + 10, panelY + 6, text, false);
+                graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f m away", distance),
+                        panelX + 10, panelY + 19, muted, false);
+                if (waypoints.showCoordinates()) {
+                    graphics.drawString(client.font, nearest.x() + "  " + nearest.y() + "  " + nearest.z(),
+                            panelX + 10, panelY + 30, muted, false);
+                }
             }
         }
 

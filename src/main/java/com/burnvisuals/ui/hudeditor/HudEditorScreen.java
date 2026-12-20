@@ -10,9 +10,9 @@ import net.minecraft.network.chat.Component;
 
 /** Drag the real HUD widgets; positions are persisted by HudLayoutManager. */
 public final class HudEditorScreen extends Screen {
-    private static final String[] IDS = {"watermark", "fps", "coordinates"};
-    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32"};
-    private static final int[] WIDTHS = {150, 90, 170};
+    private static final String[] IDS = {"watermark", "fps", "coordinates", "direction", "biome"};
+    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32", "Facing  NORTH", "Biome  plains"};
+    private static final int[] WIDTHS = {150, 90, 170, 130, 130};
     private static final int HEIGHT = 24;
 
     private String draggingId;

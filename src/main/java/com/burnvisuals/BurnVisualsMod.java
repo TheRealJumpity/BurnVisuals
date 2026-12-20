@@ -28,7 +28,7 @@ public final class BurnVisualsMod implements ClientModInitializer {
     public static final String MOD_NAME = "BurnVisuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
     private static boolean rightShiftWasDown;
-    private static final Map<Integer, Boolean> moduleKeyStates = new HashMap<>();
+    private static final Map<String, Boolean> moduleKeyStates = new HashMap<>();
 
     @Override
     public void onInitializeClient() {
@@ -55,9 +55,9 @@ public final class BurnVisualsMod implements ClientModInitializer {
                 int key = module.keyCode();
                 if (key <= 0) continue;
                 boolean down = GLFW.glfwGetKey(client.getWindow().handle(), key) == GLFW.GLFW_PRESS;
-                boolean wasDown = moduleKeyStates.getOrDefault(key, false);
+                boolean wasDown = moduleKeyStates.getOrDefault(module.id(), false);
                 if (down && !wasDown && client.screen == null) module.toggle();
-                moduleKeyStates.put(key, down);
+                moduleKeyStates.put(module.id(), down);
             }
 
             boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().handle(),

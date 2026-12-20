@@ -47,8 +47,8 @@ public final class ClickGuiScreen extends Screen {
         super(Component.literal("BurnVisuals"));
     }
 
-    private int panelWidth() { return Math.min(PANEL_BASE_W, Math.max(300, width - 24)); }
-    private int panelHeight() { return Math.min(PANEL_BASE_H, Math.max(280, height - 24)); }
+    private int panelWidth() { return Math.min(Math.round(PANEL_BASE_W * ThemeManager.get().guiScale()), Math.max(300, width - 24)); }
+    private int panelHeight() { return Math.min(Math.round(PANEL_BASE_H * ThemeManager.get().guiScale()), Math.max(280, height - 24)); }
     private int sidebarWidth() { return panelWidth() >= 650 ? 172 : panelWidth() >= 460 ? 112 : 72; }
     private int left() { return (width - panelWidth()) / 2; }
     private int top() { return (height - panelHeight()) / 2; }

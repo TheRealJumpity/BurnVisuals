@@ -1,0 +1,53 @@
+package com.burnvisuals.core.config;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.google.gson.JsonObject;
+
+/** Persistent screen positions for BurnVisuals HUD widgets. */
+public final class HudLayoutManager implements ConfigSection {
+    private static final HudLayoutManager INSTANCE = new HudLayoutManager();
+    public static HudLayoutManager get() { return INSTANCE; }
+
+    public record Position(int x, int y) { }
+    private final Map<String, Position> positions = new LinkedHashMap<>();
+
+    private HudLayoutManager() {
+        positions.put("watermark", new Position(8, 8));
+        positions.put("fps", new Position(8, 33));
+        positions.put("coordinates", new Position(8, -28));
+    }
+
+    public Position position(String id) {
+        return positions.getOrDefault(id, new Position(8, 8));
+    }
+
+    public void setPosition(String id, int x, int y) {
+        positions.put(id, new Position(Math.max(0, x), y));
+    }
+
+    @Override public String sectionId() { return "hud_layout"; }
+
+    @Override public JsonObject save() {
+        JsonObject root = new JsonObject();
+        for (Map.Entry<String, Position> entry : positions.entrySet()) {
+            JsonObject point = new JsonObject();
+            point.addProperty("x", entry.getValue().x());
+            point.addProperty("y", entry.getValue().y());
+            root.add(entry.getKey(), point);
+        }
+        return root;
+    }
+
+    @Override public void load(JsonObject root) {
+        for (String id : positions.keySet()) {
+            if (!root.has(id) || !root.get(id).isJsonObject()) continue;
+            JsonObject point = root.getAsJsonObject(id);
+            Position fallback = position(id);
+            int x = point.has("x") ? point.get("x").getAsInt() : fallback.x();
+            int y = point.has("y") ? point.get("y").getAsInt() : fallback.y();
+            setPosition(id, x, y);
+        }
+    }
+}

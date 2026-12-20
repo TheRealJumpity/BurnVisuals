@@ -23,6 +23,8 @@ public final class HudModuleRegistry {
         modules.register(new BiomeModule());
         modules.register(new PingModule());
         modules.register(new SpeedModule());
+        modules.register(new TotemCounterModule());
+        modules.register(new ArmorStatusModule());
         modules.register(new CrosshairDotModule());
 
         HudElementRegistry.addLast(
@@ -109,6 +111,42 @@ public final class HudModuleRegistry {
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("totem_counter") instanceof TotemCounterModule totems && totems.enabled()) {
+            int count = 0;
+            for (var stack : client.player.getInventory().items()) {
+                if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+            }
+            for (var stack : client.player.getInventory().offhand) {
+                if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+            }
+            String value = "Totems  " + count;
+            var pos = HudLayoutManager.get().position("totem_counter");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("armor_status") instanceof ArmorStatusModule armor && armor.enabled()) {
+            var pieces = client.player.getInventory().armor();
+            StringBuilder value = new StringBuilder("Armor  ");
+            boolean found = false;
+            for (int i = pieces.size() - 1; i >= 0; i--) {
+                var stack = pieces.get(i);
+                if (stack.isEmpty()) continue;
+                if (found) value.append("  ");
+                int remaining = stack.getMaxDamage() - stack.getDamageValue();
+                int percent = stack.getMaxDamage() <= 0 ? 100 : Math.round(remaining * 100f / stack.getMaxDamage());
+                value.append(percent).append('%');
+                found = true;
+            }
+            if (!found) value.append("--");
+            String label = value.toString();
+            var pos = HudLayoutManager.get().position("armor_status");
+            int width = client.font.width(label) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, label, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
     }

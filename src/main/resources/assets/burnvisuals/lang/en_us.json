@@ -34,5 +34,7 @@
   "module.weather.desc": "Displays the current world weather state.",
   "module.chunk.name": "Chunk Coordinates",
   "module.chunk.desc": "Displays the chunk coordinates of your current position.",
+  "module.dimension.name": "Dimension",
+  "module.dimension.desc": "Displays the dimension you are currently in.",
   "setting.label": "Label"
 }

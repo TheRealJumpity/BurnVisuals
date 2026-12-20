@@ -277,16 +277,24 @@ public final class HudModuleRegistry {
 
         if (ModuleManager.get().get("compass") instanceof CompassModule compass && compass.enabled()) {
             var pos = HudLayoutManager.get().position("compass");
-            String heading = client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
             float yaw = client.player.getYRot();
-            String value = compass.showDegrees()
-                    ? heading + "  " + String.format(java.util.Locale.ROOT, "%.1f°", (yaw % 360.0f + 360.0f) % 360.0f)
-                    : heading;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), 154, 30, 7, 0xD9151B26);
-            Render2D.roundedRect(graphics, pos.x() + 7, pos.y() + 7, 16, 16, 5, accent);
-            graphics.drawCenteredString(client.font, "N", pos.x() + 15, pos.y() + 11, 0xFF10151C);
-            graphics.drawString(client.font, value, pos.x() + 30, pos.y() + 11, text, false);
-            Render2D.roundedRect(graphics, pos.x() + 7, pos.y() + 26, 140, 1, 1, 0x554B5665);
+            int base = Math.floorMod(Math.round(yaw / 45.0f), 8);
+            String[] points = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), 180, 42, 7, 0xD9151B26);
+            graphics.drawString(client.font, "COMPASS", pos.x() + 8, pos.y() + 5, muted, false);
+            if (compass.showDegrees()) {
+                graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f°",
+                        (yaw % 360.0f + 360.0f) % 360.0f), pos.x() + 132, pos.y() + 5, text, false);
+            }
+            Render2D.roundedRect(graphics, pos.x() + 8, pos.y() + 18, 164, 1, 1, 0x554B5665);
+            for (int offset = -4; offset <= 4; offset++) {
+                int pointIndex = Math.floorMod(base + offset, 8);
+                int markerX = pos.x() + 90 + offset * 18;
+                int color = offset == 0 ? accent : muted;
+                graphics.drawCenteredString(client.font, points[pointIndex], markerX, pos.y() + 23, color);
+                Render2D.roundedRect(graphics, markerX, pos.y() + 35, 1, offset == 0 ? 5 : 3, 1, color);
+            }
+            Render2D.roundedRect(graphics, pos.x() + 89, pos.y() + 17, 2, 3, 1, accent);
         }
 
         if (ModuleManager.get().get("inventory_preview") instanceof InventoryPreviewModule preview && preview.enabled()) {

@@ -15,5 +15,7 @@
   "module.direction.desc": "Displays the direction you are facing.",
   "module.biome.name": "Biome",
   "module.biome.desc": "Displays the biome you are currently in.",
+  "module.ping.name": "Ping",
+  "module.ping.desc": "Displays your current server latency in milliseconds.",
   "setting.label": "Label"
 }

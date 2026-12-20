@@ -9,6 +9,7 @@ import com.burnvisuals.module.Category;
 import com.burnvisuals.module.Module;
 import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.render.Render2D;
+import com.burnvisuals.ui.hudeditor.HudEditorScreen;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -62,6 +63,8 @@ public final class ClickGuiScreen extends Screen {
         g.drawString(font, "B", x + 30, y + 27, 0xFF10131A, false);
         g.drawString(font, "BurnVisuals", x + 62, y + 21, 0xFFF4F6FA, false);
         g.drawString(font, "CLIENT SETTINGS", x + 62, y + 36, 0xFF8994A6, false);
+        Render2D.roundedRect(g, x + 12, y + PANEL_H - 48, 158, 30, 8, 0xFF263243);
+        g.drawString(font, "Edit HUD", x + 24, y + PANEL_H - 38, 0xFFBFEFE7, false);
 
         int navY = y + 78;
         for (Category item : Category.values()) {

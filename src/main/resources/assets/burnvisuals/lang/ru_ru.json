@@ -85,5 +85,6 @@
   "setting.jump_circle_color": "Цвет кольца",
   "module.zoom.name": "Приближение",
   "module.zoom.desc": "Временно сужает поле зрения. Клавиша по умолчанию: C.",
-  "setting.zoom_fov": "Поле зрения при приближении"
+  "setting.zoom_fov": "Поле зрения при приближении",
+  "setting.potion_effects_rows": "Максимум отображаемых эффектов"
 }

@@ -21,17 +21,11 @@ final class DefaultConfigsGenerator {
     }
 
     private static final String[] ALL_MODULES = {
-            ModuleIds.WATERMARK, ModuleIds.TARGET_HUD, ModuleIds.KEYBINDS, ModuleIds.INVENTORY_HUD,
-            ModuleIds.ARMOR_HUD, ModuleIds.POTION_HUD, ModuleIds.COORDINATES_HUD, ModuleIds.NEAR_PLAYERS,
-            ModuleIds.NOTIFICATIONS,
-            ModuleIds.FREELOOK, ModuleIds.VIEWMODEL, ModuleIds.INTERFACE_ANIMATIONS, ModuleIds.HIT_COLOR,
-            ModuleIds.HIT_SOUNDS, ModuleIds.END_CRYSTAL, ModuleIds.JUMP_CIRCLES, ModuleIds.TARGET_INDICATOR,
-            ModuleIds.COSMETICS, ModuleIds.HIT_PARTICLES, ModuleIds.CAMERA, ModuleIds.CROSSHAIR,
-            ModuleIds.NO_RENDER,
-            ModuleIds.FULLBRIGHT, ModuleIds.CHUNK_ANIMATOR, ModuleIds.WORLD_TIME_WEATHER, ModuleIds.SKY_FOG,
-            ModuleIds.BLOCK_OVERLAY, ModuleIds.ITEM_PHYSICS,
-            ModuleIds.SHULKER_PREVIEW, ModuleIds.STREAMER_MODE, ModuleIds.AUTO_COMMAND, ModuleIds.WAYPOINTS,
-            ModuleIds.RADIAL_MENU, ModuleIds.QUICK_CONNECT
+            "watermark", "fps", "fps_graph", "coordinates", "direction", "biome", "ping", "speed",
+            "totem_counter", "armor_status", "potion_effects", "held_item", "nearby_entities",
+            "target_info", "crosshair_dot", "target_ring", "player_cards", "jump_circles", "zoom",
+            "weather", "chunk", "dimension", "keystrokes", "compass", "inventory_preview", "cps",
+            "waypoints"
     };
 
     static void generateIfMissing(ConfigManager manager) {
@@ -61,10 +55,8 @@ final class DefaultConfigsGenerator {
         theme.setHudCornerRadius(6f);
         theme.setHudShadow(true);
         return build("default", theme, Set.of(
-                ModuleIds.WATERMARK, ModuleIds.TARGET_HUD, ModuleIds.KEYBINDS, ModuleIds.ARMOR_HUD,
-                ModuleIds.POTION_HUD, ModuleIds.COORDINATES_HUD, ModuleIds.NOTIFICATIONS,
-                ModuleIds.FREELOOK, ModuleIds.CAMERA, ModuleIds.NO_RENDER, ModuleIds.HIT_SOUNDS,
-                ModuleIds.BLOCK_OVERLAY, ModuleIds.SHULKER_PREVIEW));
+                "watermark", "fps", "keystrokes", "coordinates", "armor_status", "potion_effects",
+                "inventory_preview", "cps", "jump_circles"));
     }
 
     /** Ultra-clean competitive layout: mono palette, TargetHUD + totem counter, almost nothing else. */
@@ -77,9 +69,7 @@ final class DefaultConfigsGenerator {
         theme.setHudCornerRadius(3f);
         theme.setHudShadow(false);
         return build("pvp_minimal", theme, Set.of(
-                ModuleIds.TARGET_HUD, ModuleIds.ARMOR_HUD, ModuleIds.KEYBINDS, ModuleIds.NOTIFICATIONS,
-                ModuleIds.FREELOOK, ModuleIds.CAMERA, ModuleIds.NO_RENDER, ModuleIds.HIT_SOUNDS,
-                ModuleIds.CROSSHAIR));
+                "fps", "keystrokes", "armor_status", "potion_effects", "coordinates"));
     }
 
     /** Vibrant cyberpunk gradient theme with the full set of visual effects enabled. */
@@ -95,13 +85,10 @@ final class DefaultConfigsGenerator {
         theme.setHudGlowIntensity(0.7f);
         theme.setHudBlur(true);
         return build("neon_night", theme, Set.of(
-                ModuleIds.WATERMARK, ModuleIds.TARGET_HUD, ModuleIds.KEYBINDS, ModuleIds.INVENTORY_HUD,
-                ModuleIds.ARMOR_HUD, ModuleIds.POTION_HUD, ModuleIds.COORDINATES_HUD, ModuleIds.NEAR_PLAYERS,
-                ModuleIds.NOTIFICATIONS, ModuleIds.FREELOOK, ModuleIds.VIEWMODEL,
-                ModuleIds.INTERFACE_ANIMATIONS, ModuleIds.HIT_COLOR, ModuleIds.HIT_SOUNDS,
-                ModuleIds.JUMP_CIRCLES, ModuleIds.TARGET_INDICATOR, ModuleIds.COSMETICS,
-                ModuleIds.HIT_PARTICLES, ModuleIds.CAMERA, ModuleIds.FULLBRIGHT, ModuleIds.CHUNK_ANIMATOR,
-                ModuleIds.SKY_FOG, ModuleIds.BLOCK_OVERLAY, ModuleIds.SHULKER_PREVIEW));
+                "watermark", "fps", "fps_graph", "keystrokes", "coordinates", "direction", "biome", "ping",
+                "speed", "totem_counter", "armor_status", "potion_effects", "held_item", "nearby_entities",
+                "target_info", "crosshair_dot", "target_ring", "player_cards", "jump_circles",
+                "compass", "inventory_preview", "cps", "waypoints"));
     }
 
     private static JsonObject build(String name, ThemeManager theme, Set<String> enabled) {

@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /**
  * 3D drawing toolkit and world-to-screen projection.
@@ -123,7 +123,7 @@ public final class Render3D {
     // =====================================================================
 
     private static VertexConsumer quads() {
-        return buffers.getBuffer(RenderType.debugQuads());
+        return buffers.getBuffer(RenderTypes.debugQuads());
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f matrix, double x, double y, double z, int color) {

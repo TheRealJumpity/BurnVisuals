@@ -9,6 +9,8 @@
   "module.watermark.desc": "Displays a compact BurnVisuals label.",
   "module.fps.name": "FPS",
   "module.fps.desc": "Displays the current client frame rate.",
+  "module.fps_graph.name": "FPS Graph",
+  "module.fps_graph.desc": "Displays a rolling graph of recent client frame rates.",
   "module.coordinates.name": "Coordinates",
   "module.coordinates.desc": "Displays your current block coordinates.",
   "module.direction.name": "Direction",

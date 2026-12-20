@@ -26,8 +26,8 @@ import org.lwjgl.glfw.GLFW;
  * category rail, searchable module grid and inline module controls.
  */
 public final class ClickGuiScreen extends Screen {
-    private static final int PANEL_W = 700;
-    private static final int PANEL_H = 420;
+    private static final int PANEL_BASE_W = 700;
+    private static final int PANEL_BASE_H = 420;
     private static final int SIDEBAR_W = 142;
     private static final int CARD_H = 58;
     private static final int CARD_GAP = 10;
@@ -39,17 +39,20 @@ public final class ClickGuiScreen extends Screen {
     private boolean searchFocused;
     private int lastLanguageVersion = -1;
     private final long openedAt = System.nanoTime();
+    private final java.util.Map<String, Float> switchAnimations = new java.util.HashMap<>();
 
     public ClickGuiScreen() {
         super(Component.literal("BurnVisuals"));
     }
 
-    private int left() { return (width - PANEL_W) / 2; }
-    private int top() { return (height - PANEL_H) / 2; }
+    private int panelWidth() { return Math.min(PANEL_BASE_W, Math.max(320, width - 24)); }
+    private int panelHeight() { return Math.min(PANEL_BASE_H, Math.max(280, height - 24)); }
+    private int left() { return (width - panelWidth()) / 2; }
+    private int top() { return (height - panelHeight()) / 2; }
     private int contentX() { return left() + SIDEBAR_W + 22; }
-    private int contentW() { return PANEL_W - SIDEBAR_W - 42; }
+    private int contentW() { return panelWidth() - SIDEBAR_W - 42; }
     private int contentTop() { return top() + 112; }
-    private int contentBottom() { return top() + PANEL_H - 18; }
+    private int contentBottom() { return top() + panelHeight() - 18; }
     private int contentHeight() { return contentBottom() - contentTop(); }
     private int columns() { return contentW() >= 440 ? 2 : 1; }
     private int cardW() { return (contentW() - (columns() - 1) * CARD_GAP) / columns(); }
@@ -97,10 +100,10 @@ public final class ClickGuiScreen extends Screen {
         return result.isEmpty() ? "" : result + "...";
     }
 
-    private void drawSwitch(GuiGraphics g, int x, int y, boolean enabled) {
-        int track = enabled ? ThemeManager.get().accent1() : 0xFF343943;
+    private void drawSwitch(GuiGraphics g, int x, int y, float progress) {
+        int track = com.burnvisuals.core.theme.ColorUtils.lerp(0xFF343943, ThemeManager.get().accent1(), progress);
         Render2D.roundedRect(g, x, y, 34, 19, 10, track);
-        Render2D.circle(g, enabled ? x + 24 : x + 10, y + 9.5f, 6, 0xFFF5F5F5);
+        Render2D.circle(g, x + 10 + 14 * progress, y + 9.5f, 6, 0xFFF5F5F5);
     }
 
     @Override
@@ -201,7 +204,12 @@ public final class ClickGuiScreen extends Screen {
                         textX, cardY + 31, 0xFF858D99, false);
 
                 int switchX = cardX + cardWidth - 47;
-                drawSwitch(g, switchX, cardY + 10, module.enabled());
+                float target = module.enabled() ? 1.0f : 0.0f;
+                float progress = switchAnimations.getOrDefault(module.id(), target);
+                progress += (target - progress) * 0.24f;
+                if (Math.abs(target - progress) < 0.01f) progress = target;
+                switchAnimations.put(module.id(), progress);
+                drawSwitch(g, switchX, cardY + 10, progress);
                 if (!module.settings().isEmpty()) {
                     g.drawString(font, "SET", switchX + 5, cardY + 39, 0xFF929AA6, false);
                 }

@@ -1,0 +1,19 @@
+package com.burnvisuals.module.visuals;
+
+import com.burnvisuals.module.Category;
+import com.burnvisuals.module.Module;
+import com.burnvisuals.module.setting.Setting;
+
+/** Adds a small accent-coloured dot at the centre of the vanilla crosshair. */
+public final class CrosshairDotModule extends Module {
+    private final Setting.NumberValue radius =
+            add(new Setting.NumberValue("crosshair_dot_radius", 1.5, 1.0, 4.0, 0.5));
+
+    public CrosshairDotModule() {
+        super("crosshair_dot", Category.VISUALS, 0);
+    }
+
+    public float radius() {
+        return radius.get().floatValue();
+    }
+}

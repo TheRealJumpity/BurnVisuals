@@ -58,7 +58,13 @@ public final class BurnVisualsMod implements ClientModInitializer {
                 if (key <= 0) continue;
                 boolean down = GLFW.glfwGetKey(client.getWindow().handle(), key) == GLFW.GLFW_PRESS;
                 boolean wasDown = moduleKeyStates.getOrDefault(module.id(), false);
-                if (down && !wasDown && client.screen == null) module.toggle();
+                if (module instanceof com.burnvisuals.module.visuals.ZoomModule) {
+                    // Zoom is hold-to-use: pressing C zooms in and releasing C restores FOV.
+                    boolean shouldZoom = down && client.screen == null;
+                    if (module.enabled() != shouldZoom) module.setEnabled(shouldZoom);
+                } else if (down && !wasDown && client.screen == null) {
+                    module.toggle();
+                }
                 moduleKeyStates.put(module.id(), down);
             }
 

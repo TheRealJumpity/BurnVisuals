@@ -163,6 +163,12 @@ public final class AnubisWorkspaceScreen extends Screen {
         Render2D.roundedRect(g, 14, height - 34, 350, 22, 5, 0xD9161C25);
         g.drawString(font, "DRAG HEADERS  ·  CLICK MODULE TO TOGGLE  ·  ESC CLOSE",
                 23, height - 27, 0xFF8793A2, false);
+        Render2D.roundedRect(g, width - 164, height - 36, 72, 25, 5, 0xFF202833);
+        Render2D.outline(g, width - 164, height - 36, 72, 25, 5, 1, 0xFF394552);
+        g.drawCenteredString(font, "THEMES", width - 128, height - 28, 0xFFDDE5EF);
+        Render2D.roundedRect(g, width - 84, height - 36, 70, 25, 5, 0xFF202833);
+        Render2D.outline(g, width - 84, height - 36, 70, 25, 5, 1, 0xFF394552);
+        g.drawCenteredString(font, "CONFIGS", width - 49, height - 28, 0xFFDDE5EF);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
@@ -171,6 +177,14 @@ public final class AnubisWorkspaceScreen extends Screen {
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
         int mx = (int) event.x();
         int my = (int) event.y();
+        if (Render2D.hovered(mx, my, width - 164, height - 36, 72, 25)) {
+            minecraft.setScreen(new ThemeScreen());
+            return true;
+        }
+        if (Render2D.hovered(mx, my, width - 84, height - 36, 70, 25)) {
+            minecraft.setScreen(new ConfigScreen());
+            return true;
+        }
         int searchX = Math.min(width - 250, 470);
         if (Render2D.hovered(mx, my, searchX, 18, 226, 34)) {
             searchFocused = true;

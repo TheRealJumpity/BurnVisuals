@@ -28,7 +28,7 @@ Run `python build_and_zip.py` (or `make_source_zip.bat`) to package the source a
 | 4 | HUD and visual/player modules | Watermark, FPS, Coordinates, Direction, Biome, Ping, Speed, Totem Counter, Armor Status, Potion Effects, Held Item, Nearby Entities and Target Info HUD widgets; persistent draggable layouts; configurable Crosshair Dot visual with saved size, shape and colour settings |
 | 5 | World and utility modules, client mixin integration, complete EN/RU translations | Implemented; Weather, Chunk Coordinates and Dimension HUD modules with configurable display formats; target name and distance HUD; screen-transition event bridge; World Time and Light Level intentionally excluded |
 | 6 | Target feedback and crosshair visuals | Implemented; configurable target ring, target health readout and health bar, saved settings, EN/RU translations |
-| 7 | Module keybinds and input customization | Implemented; assignable per-module toggle keys, live keybind capture in module settings, Backspace clears a binding, keybinds work during gameplay, shared-key warnings, and a one-click HUD layout reset |
+| 7 | Module keybinds and input customization | Implemented; assignable per-module toggle keys, live keybind capture in module settings, Backspace clears a binding, keybinds work during gameplay, shared-key warnings, restoring module default bindings, and a one-click HUD layout reset |
 
 ## Safety scope
 

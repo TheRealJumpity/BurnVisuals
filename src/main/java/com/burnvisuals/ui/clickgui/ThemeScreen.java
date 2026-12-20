@@ -12,7 +12,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Dedicated visual studio for palettes, animation modes and HUD styling. */
+/** Dedicated visual studio for palettes, animation modes and interface sizing. */
 public final class ThemeScreen extends Screen {
     public ThemeScreen() { super(Component.literal("BurnVisuals Theme Studio")); }
 
@@ -49,24 +49,21 @@ public final class ThemeScreen extends Screen {
         g.drawString(font, theme.colorMode().name(), x + 34, controlsY + 45, theme.accent1(), false);
         g.drawString(font, "CLICK TO CHANGE", x + 132, controlsY + 45, 0xFF8994A6, false);
 
-        g.drawString(font, "HUD CORNERS", x + 255, controlsY + 14, 0xFF8994A6, false);
-        Render2D.roundedRect(g, x + 255, controlsY + 33, 42, 34, 7, 0xFF202732);
-        Render2D.roundedRect(g, x + 304, controlsY + 33, 42, 34, 7, 0xFF202732);
-        g.drawString(font, "-", x + 272, controlsY + 45, 0xFFE8ECF2, false);
-        g.drawString(font, "+", x + 320, controlsY + 45, 0xFFE8ECF2, false);
-        g.drawString(font, String.format(java.util.Locale.ROOT, "%.0f px", theme.hudCornerRadius()),
-                x + 355, controlsY + 45, 0xFFE8ECF2, false);
-
-        g.drawString(font, "HUD SHADOW", x + 22, controlsY + 83, 0xFF8994A6, false);
-        Render2D.roundedRect(g, x + 112, controlsY + 76, 54, 26, 6, theme.hudShadow() ? theme.accent1() : 0xFF303844);
-        g.drawString(font, theme.hudShadow() ? "ON" : "OFF", x + 126, controlsY + 84, 0xFFFFFFFF, false);
-        g.drawString(font, "GUI SCALE", x + 255, controlsY + 83, 0xFF8994A6, false);
+        g.drawString(font, "GUI SCALE", x + 255, controlsY + 14, 0xFF8994A6, false);
+        Render2D.roundedRect(g, x + 255, controlsY + 33, 36, 34, 7, 0xFF202732);
+        Render2D.roundedRect(g, x + 297, controlsY + 33, 36, 34, 7, 0xFF202732);
+        g.drawCenteredString(font, "-", x + 273, controlsY + 45, 0xFFE8ECF2);
+        g.drawCenteredString(font, "+", x + 315, controlsY + 45, 0xFFE8ECF2);
         g.drawString(font, String.format(java.util.Locale.ROOT, "%.0f%%", theme.guiScale() * 100),
-                x + 330, controlsY + 83, 0xFFE8ECF2, false);
-        Render2D.roundedRect(g, x + 410, controlsY + 76, 32, 26, 6, 0xFF202732);
-        Render2D.roundedRect(g, x + 450, controlsY + 76, 32, 26, 6, 0xFF202732);
-        g.drawCenteredString(font, "-", x + 426, controlsY + 84, 0xFFE8ECF2);
-        g.drawCenteredString(font, "+", x + 466, controlsY + 84, 0xFFE8ECF2);
+                x + 342, controlsY + 45, 0xFFE8ECF2, false);
+
+        g.drawString(font, "OPEN ANIMATION SPEED", x + 22, controlsY + 83, 0xFF8994A6, false);
+        Render2D.roundedRect(g, x + 180, controlsY + 76, 32, 26, 6, 0xFF202732);
+        Render2D.roundedRect(g, x + 220, controlsY + 76, 32, 26, 6, 0xFF202732);
+        g.drawCenteredString(font, "-", x + 196, controlsY + 84, 0xFFE8ECF2);
+        g.drawCenteredString(font, "+", x + 236, controlsY + 84, 0xFFE8ECF2);
+        g.drawString(font, String.format(java.util.Locale.ROOT, "%.2fx", theme.guiAnimationSpeed()),
+                x + 266, controlsY + 84, theme.accent1(), false);
         g.drawString(font, "BURNVISUALS  /  THEME STUDIO", x + 20, y + h - 19, 0xFF687484, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
@@ -88,16 +85,14 @@ public final class ThemeScreen extends Screen {
         if (Render2D.hovered(event.x(), event.y(), x + 22, controlsY + 33, 210, 34)) {
             ColorMode[] modes = ColorMode.values();
             theme.setColorMode(modes[(theme.colorMode().ordinal() + 1) % modes.length]);
-        } else if (Render2D.hovered(event.x(), event.y(), x + 255, controlsY + 33, 42, 34)) {
-            theme.setHudCornerRadius(theme.hudCornerRadius() - 1);
-        } else if (Render2D.hovered(event.x(), event.y(), x + 304, controlsY + 33, 42, 34)) {
-            theme.setHudCornerRadius(theme.hudCornerRadius() + 1);
-        } else if (Render2D.hovered(event.x(), event.y(), x + 112, controlsY + 76, 54, 26)) {
-            theme.setHudShadow(!theme.hudShadow());
-        } else if (Render2D.hovered(event.x(), event.y(), x + 410, controlsY + 76, 32, 26)) {
+        } else if (Render2D.hovered(event.x(), event.y(), x + 255, controlsY + 33, 36, 34)) {
             theme.setGuiScale(theme.guiScale() - 0.05f);
-        } else if (Render2D.hovered(event.x(), event.y(), x + 450, controlsY + 76, 32, 26)) {
+        } else if (Render2D.hovered(event.x(), event.y(), x + 297, controlsY + 33, 36, 34)) {
             theme.setGuiScale(theme.guiScale() + 0.05f);
+        } else if (Render2D.hovered(event.x(), event.y(), x + 180, controlsY + 76, 32, 26)) {
+            theme.setGuiAnimationSpeed(theme.guiAnimationSpeed() - 0.1f);
+        } else if (Render2D.hovered(event.x(), event.y(), x + 220, controlsY + 76, 32, 26)) {
+            theme.setGuiAnimationSpeed(theme.guiAnimationSpeed() + 0.1f);
         }
         ConfigManager.get().saveActive();
         return true;

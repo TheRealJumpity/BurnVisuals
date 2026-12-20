@@ -4,6 +4,7 @@ import com.burnvisuals.core.config.ConfigManager;
 import com.burnvisuals.core.lang.LanguageManager;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.Module;
+import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.setting.Setting;
 import com.burnvisuals.render.Render2D;
 
@@ -22,6 +23,15 @@ public final class ModuleSettingsScreen extends Screen {
     public ModuleSettingsScreen(Module module) {
         super(Component.literal(module.displayName()));
         this.module = module;
+    }
+
+    private int sharedBindingCount() {
+        if (module.keyCode() <= 0) return 0;
+        int count = 0;
+        for (Module other : ModuleManager.get().all()) {
+            if (other != module && other.keyCode() == module.keyCode()) count++;
+        }
+        return count;
     }
 
     private int panelHeight() {
@@ -84,7 +94,9 @@ public final class ModuleSettingsScreen extends Screen {
         String bindLabel = listeningForKey ? "PRESS A KEY..." : keyName(module.keyCode()) + "  (CLICK)";
         g.drawString(font, bindLabel, x + w - 190, bindY + 12,
                 listeningForKey ? ThemeManager.get().accent1() : 0xFFE9EDF4, false);
-        g.drawString(font, "BACKSPACE clears the key", x + 20, y + h - 10, 0xFF778397, false);
+        int shared = sharedBindingCount();
+        String hint = shared == 0 ? "BACKSPACE clears the key" : "WARNING: ALSO BOUND TO " + shared + " OTHER MODULE(S)";
+        g.drawString(font, hint, x + 20, y + h - 10, shared == 0 ? 0xFF778397 : 0xFFFFB86B, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 

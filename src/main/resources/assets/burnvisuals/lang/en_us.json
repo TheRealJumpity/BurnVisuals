@@ -22,5 +22,9 @@
   "module.crosshair_dot.name": "Crosshair Dot",
   "module.crosshair_dot.desc": "Adds a small accent dot to the centre of the vanilla crosshair.",
   "setting.crosshair_dot_radius": "Dot size",
+  "module.totem_counter.name": "Totem Counter",
+  "module.totem_counter.desc": "Displays the number of totems in your inventory.",
+  "module.armor_status.name": "Armor Status",
+  "module.armor_status.desc": "Displays remaining durability percentages for equipped armour.",
   "setting.label": "Label"
 }

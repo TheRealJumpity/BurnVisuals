@@ -9,6 +9,7 @@ import com.burnvisuals.module.world.DimensionModule;
 import com.burnvisuals.module.hud.PotionEffectsModule;
 import com.burnvisuals.module.hud.HeldItemModule;
 import com.burnvisuals.module.hud.NearbyEntitiesModule;
+import com.burnvisuals.module.hud.TargetInfoModule;
 import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.render.Render2D;
 
@@ -34,6 +35,7 @@ public final class HudModuleRegistry {
         modules.register(new PotionEffectsModule());
         modules.register(new HeldItemModule());
         modules.register(new NearbyEntitiesModule());
+        modules.register(new TargetInfoModule());
         modules.register(new CrosshairDotModule());
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
@@ -231,5 +233,17 @@ public final class HudModuleRegistry {
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
+        if (ModuleManager.get().get("target_info") instanceof TargetInfoModule target && target.enabled()) {
+            var entity = client.crosshairPickEntity;
+            if (entity != null && entity.isAlive()) {
+                String name = entity.getName().getString();
+                double distance = client.player.distanceTo(entity);
+                String value = name + "  " + String.format(java.util.Locale.ROOT, "%.1f m", distance);
+                var pos = HudLayoutManager.get().position("target_info");
+                int width = client.font.width(value) + 16;
+                Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+                graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, text, false);
+            }
+        }
     }
 }

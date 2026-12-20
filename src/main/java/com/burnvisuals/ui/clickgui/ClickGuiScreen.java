@@ -55,6 +55,8 @@ public final class ClickGuiScreen extends Screen {
     private int contentX() { return left() + sidebarWidth() + 24; }
     private int contentW() { return panelWidth() - sidebarWidth() - 48; }
     private int contentTop() { return top() + 151; }
+    private int navGap() { return Math.min(43, Math.max(24, (panelHeight() - 150) / 5)); }
+    private int navRowY(Category item) { return top() + 103 + visibleCategoryIndex(item) * navGap(); }
     private int contentBottom() { return top() + panelHeight() - 36; }
     private int contentHeight() { return Math.max(1, contentBottom() - contentTop()); }
     private int columns() { return 1; }
@@ -150,9 +152,8 @@ public final class ClickGuiScreen extends Screen {
         Render2D.rect(g, x + 17, y + 68, sw - 34, 1, 0xFF292E37);
 
         g.drawString(font, "WORKSPACE", x + 19, y + 83, 0xFF737D8B, false);
-        int navY = y + 103;
         for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES, Category.THEME, Category.CONFIGS}) {
-            int rowY = navY + visibleCategoryIndex(item) * 43;
+            int rowY = navRowY(item);
             boolean selected = item == category;
             boolean hovered = Render2D.hovered(mouseX, mouseY, x + 11, rowY, sw - 22, 35);
             if (selected) {
@@ -172,20 +173,22 @@ public final class ClickGuiScreen extends Screen {
             }
         }
 
-        // Rail footer
-        int footerY = y + ph - 120;
-        Render2D.rect(g, x + 17, footerY, sw - 34, 1, 0xFF292E37);
-        g.drawString(font, "CUSTOMIZE", x + 19, footerY + 8, 0xFF737D8B, false);
-        Render2D.roundedRect(g, x + 12, footerY + 23, sw - 24, 31, 7, 0xFF242A33);
-        Render2D.roundedRect(g, x + 19, footerY + 29, 19, 19, 5, 0xFF3B2A22);
-        g.drawString(font, "WP", x + 21, footerY + 35, 0xFFFFB68A, false);
-        g.drawString(font, sw > 130 ? "WAYPOINTS" : "MARK", x + (sw > 130 ? 45 : 41),
-                footerY + 35, 0xFFE0E4EA, false);
-        Render2D.roundedRect(g, x + 12, footerY + 60, sw - 24, 31, 7, 0xFF242A33);
-        Render2D.roundedRect(g, x + 19, footerY + 66, 19, 19, 5, 0xFF3B2A22);
-        g.drawString(font, "HUD", x + 21, footerY + 72, 0xFFFFB68A, false);
-        g.drawString(font, sw > 130 ? "HUD EDITOR" : "EDIT", x + (sw > 130 ? 45 : 41),
-                footerY + 72, 0xFFE0E4EA, false);
+        // Rail footer stays out of the way on short screens.
+        if (ph >= 480) {
+            int footerY = y + ph - 120;
+            Render2D.rect(g, x + 17, footerY, sw - 34, 1, 0xFF292E37);
+            g.drawString(font, "CUSTOMIZE", x + 19, footerY + 8, 0xFF737D8B, false);
+            Render2D.roundedRect(g, x + 12, footerY + 23, sw - 24, 31, 7, 0xFF242A33);
+            Render2D.roundedRect(g, x + 19, footerY + 29, 19, 19, 5, 0xFF3B2A22);
+            g.drawString(font, "WP", x + 21, footerY + 35, 0xFFFFB68A, false);
+            g.drawString(font, sw > 130 ? "WAYPOINTS" : "MARK", x + (sw > 130 ? 45 : 41),
+                    footerY + 35, 0xFFE0E4EA, false);
+            Render2D.roundedRect(g, x + 12, footerY + 60, sw - 24, 31, 7, 0xFF242A33);
+            Render2D.roundedRect(g, x + 19, footerY + 66, 19, 19, 5, 0xFF3B2A22);
+            g.drawString(font, "HUD", x + 21, footerY + 72, 0xFFFFB68A, false);
+            g.drawString(font, sw > 130 ? "HUD EDITOR" : "EDIT", x + (sw > 130 ? 45 : 41),
+                    footerY + 72, 0xFFE0E4EA, false);
+        }
 
         // Workspace heading
         g.drawString(font, LanguageManager.get().tr(category.translationKey()), cx, y + 23,
@@ -293,20 +296,20 @@ public final class ClickGuiScreen extends Screen {
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
         double mx = event.x(), my = event.y();
         int x = left(), y = top(), sw = sidebarWidth();
-        int footerY = y + panelHeight() - 120;
-
-        if (Render2D.hovered(mx, my, x + 12, footerY + 23, sw - 24, 31)) {
-            minecraft.setScreen(new WaypointsScreen());
-            return true;
+        if (panelHeight() >= 480) {
+            int footerY = y + panelHeight() - 120;
+            if (Render2D.hovered(mx, my, x + 12, footerY + 23, sw - 24, 31)) {
+                minecraft.setScreen(new WaypointsScreen());
+                return true;
+            }
+            if (Render2D.hovered(mx, my, x + 12, footerY + 60, sw - 24, 31)) {
+                minecraft.setScreen(new HudEditorScreen());
+                return true;
+            }
         }
-        if (Render2D.hovered(mx, my, x + 12, footerY + 60, sw - 24, 31)) {
-            minecraft.setScreen(new HudEditorScreen());
-            return true;
-        }
 
-        int navY = y + 103;
         for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES, Category.THEME, Category.CONFIGS}) {
-            int rowY = navY + visibleCategoryIndex(item) * 43;
+            int rowY = navRowY(item);
             if (Render2D.hovered(mx, my, x + 11, rowY, sw - 22, 35)) {
                 if (item == Category.THEME) { minecraft.setScreen(new ThemeScreen()); return true; }
                 if (item == Category.CONFIGS) { minecraft.setScreen(new ConfigScreen()); return true; }

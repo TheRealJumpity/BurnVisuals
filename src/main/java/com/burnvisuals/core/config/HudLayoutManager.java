@@ -19,6 +19,7 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("coordinates", new Position(8, -28));
         positions.put("direction", new Position(8, 58));
         positions.put("biome", new Position(8, 83));
+        positions.put("ping", new Position(8, 108));
     }
 
     public Position position(String id) {

@@ -30,5 +30,9 @@
   "module.world_time.desc": "Показывает текущее игровое время мира.",
   "module.light_level.name": "Уровень света",
   "module.light_level.desc": "Показывает уровень освещения в текущей позиции.",
+  "module.weather.name": "Погода",
+  "module.weather.desc": "Показывает текущее состояние погоды в мире.",
+  "module.chunk.name": "Координаты чанка",
+  "module.chunk.desc": "Показывает координаты чанка в текущей позиции.",
   "setting.label": "Label"
 }

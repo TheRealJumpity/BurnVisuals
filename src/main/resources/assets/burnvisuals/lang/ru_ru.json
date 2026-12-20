@@ -15,5 +15,7 @@
   "module.direction.desc": "Показывает направление взгляда.",
   "module.biome.name": "Биом",
   "module.biome.desc": "Показывает текущий биом.",
+  "module.ping.name": "Пинг",
+  "module.ping.desc": "Показывает задержку соединения с сервером в миллисекундах.",
   "setting.label": "Label"
 }

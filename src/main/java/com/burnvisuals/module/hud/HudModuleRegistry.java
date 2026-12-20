@@ -238,7 +238,7 @@ public final class HudModuleRegistry {
             if (entity != null && entity.isAlive()) {
                 String name = entity.getName().getString();
                 double distance = client.player.distanceTo(entity);
-                String value = name + "  " + String.format(java.util.Locale.ROOT, "%.1f m", distance);
+                String value = target.showDistance() ? name + "  " + String.format(java.util.Locale.ROOT, "%.1f m", distance) : name;
                 var pos = HudLayoutManager.get().position("target_info");
                 int width = client.font.width(value) + 16;
                 Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);

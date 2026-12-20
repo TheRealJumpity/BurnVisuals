@@ -1,9 +1,12 @@
 package com.burnvisuals.ui.clickgui;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.burnvisuals.core.config.ConfigManager;
+import com.burnvisuals.module.Category;
 import com.burnvisuals.render.Render2D;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -12,98 +15,225 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Local profile manager for creating, saving, loading and deleting configs. */
+/** Full-workspace configuration browser, styled consistently with the main ClickGUI. */
 public final class ConfigScreen extends Screen {
+    private static final Category[] NAV = {
+            Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES, Category.CONFIGS
+    };
     private String input = "my-config";
     private String selected;
     private int scroll;
 
-    public ConfigScreen() { super(Component.literal("BurnVisuals Configs")); }
+    public ConfigScreen() {
+        super(Component.literal("BurnVisuals Configurations"));
+        selected = ConfigManager.get().activeName();
+    }
+
+    private int panelWidth() { return Math.min(1040, Math.max(320, width - 24)); }
+    private int panelHeight() { return Math.min(680, Math.max(300, height - 24)); }
+    private int left() { return (width - panelWidth()) / 2; }
+    private int top() { return (height - panelHeight()) / 2; }
+    private int sidebarWidth() { return panelWidth() >= 740 ? 184 : 62; }
+    private int mainX() { return left() + sidebarWidth() + 26; }
+    private int mainW() { return panelWidth() - sidebarWidth() - 52; }
 
     private List<String> configs() { return ConfigManager.get().list(); }
 
+    private void drawButton(GuiGraphics g, int x, int y, int w, int h, String label, boolean active) {
+        Render2D.roundedRect(g, x, y, w, h, 7, active ? 0xFF4A2B1D : 0xFF242B35);
+        Render2D.outline(g, x, y, w, h, 7, 1, active ? 0xFFFF8A3D : 0xFF39434F);
+        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2,
+                active ? 0xFFFFC09A : 0xFFDDE2E9);
+    }
+
+    private void drawSidebar(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY) {
+        Render2D.roundedRect(g, x, y, w, h, 14, 0xFF11151B);
+        Render2D.rect(g, x + w - 1, y + 16, 1, h - 32, 0xFF2A303A);
+        Render2D.roundedGradientH(g, x + 18, y + 20, 38, 38, 10, 0xFFFF7A18, 0xFFFFA16D);
+        g.drawCenteredString(font, "B", x + 37, y + 33, 0xFF17191E);
+        if (w > 130) {
+            g.drawString(font, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
+            g.drawString(font, "CONFIG MANAGER", x + 66, y + 39, 0xFF737D8B, false);
+        }
+        Render2D.rect(g, x + 15, y + 72, w - 30, 1, 0xFF2B313A);
+        g.drawString(font, "WORKSPACE", x + 19, y + 88, 0xFF737D8B, false);
+        int gap = Math.min(w > 130 ? 49 : 43, Math.max(34, (h - 250) / 4));
+        for (int i = 0; i < NAV.length; i++) {
+            int rowY = y + 108 + i * gap;
+            boolean selectedNav = NAV[i] == Category.CONFIGS;
+            boolean hovered = Render2D.hovered(mouseX, mouseY, x + 10, rowY, w - 20, 37);
+            if (selectedNav) {
+                Render2D.roundedRect(g, x + 10, rowY, w - 20, 37, 8, 0xFF35251F);
+                Render2D.roundedRect(g, x + 10, rowY + 8, 3, 21, 2, 0xFFFF7A18);
+            } else if (hovered) Render2D.roundedRect(g, x + 10, rowY, w - 20, 37, 8, 0xFF202630);
+            Render2D.roundedRect(g, x + 18, rowY + 8, 29, 21, 5,
+                    selectedNav ? 0xFF69402B : 0xFF252B34);
+            String code = switch (NAV[i]) {
+                case HUD -> "HUD"; case VISUALS -> "VIS"; case WORLD -> "MRK";
+                case UTILITIES -> "UTL"; default -> "CFG";
+            };
+            g.drawCenteredString(font, code, x + 32, rowY + 14,
+                    selectedNav ? 0xFFFFC09A : 0xFF929BA8);
+            if (w > 130) {
+                String label = switch (NAV[i]) {
+                    case WORLD -> "Marks";
+                    case CONFIGS -> "Configs";
+                    default -> NAV[i].translationKey().replace("category.", "").toUpperCase(Locale.ROOT);
+                };
+                g.drawString(font, label, x + 56, rowY + 14,
+                        selectedNav ? 0xFFFFC09A : 0xFFB7BEC8, false);
+            }
+        }
+        int footer = y + h - 66;
+        if (h > 430) {
+            Render2D.rect(g, x + 15, footer, w - 30, 1, 0xFF2B313A);
+            g.drawString(font, "ACTIVE PROFILE", x + 19, footer + 10, 0xFF737D8B, false);
+            g.drawString(font, ConfigManager.get().activeName(), x + 19, footer + 28,
+                    0xFF80D8A2, false);
+        }
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        int w = 520, h = 390, x = (width - w) / 2, y = (height - h) / 2;
-        g.fill(0, 0, width, height, 0xB9000000);
-        Render2D.shadow(g, x, y, w, h, 14, 0.9f);
-        Render2D.roundedRect(g, x, y, w, h, 13, 0xF011151C);
-        Render2D.roundedGradientH(g, x + 14, y + 2, w - 28, 2, 1, 0xFFFF7A18, 0xFFDC143C);
-        g.drawString(font, "CONFIGURATION MANAGER", x + 20, y + 18, 0xFFF3F5F8, false);
-        g.drawString(font, "Save and switch complete local profiles", x + 20, y + 36, 0xFF8F9AAA, false);
-        g.drawString(font, "ESC  BACK", x + w - 83, y + 20, 0xFF8994A6, false);
+        int x = left(), y = top(), w = panelWidth(), h = panelHeight();
+        int sw = sidebarWidth(), mx = mainX(), mw = mainW();
+        g.fill(0, 0, width, height, 0xD9000000);
+        Render2D.shadow(g, x, y, w, h, 15, 1.0f);
+        Render2D.roundedRect(g, x, y, w, h, 15, 0xF00D1015);
+        Render2D.outline(g, x, y, w, h, 15, 1, 0xFF303640);
+        drawSidebar(g, x, y, sw, h, mouseX, mouseY);
+        Render2D.roundedGradientH(g, x + sw + 18, y + 2, w - sw - 36, 2, 1, 0xFFFF7A18, 0xFFFFA16D);
 
-        Render2D.roundedRect(g, x + 20, y + 66, 300, 34, 7, 0xFF202732);
-        Render2D.outline(g, x + 20, y + 66, 300, 34, 7, 1, 0xFF3A4553);
-        g.drawString(font, input.isEmpty() ? "Config name..." : input, x + 32, y + 78, 0xFFE8ECF2, false);
-        drawButton(g, x + 332, y + 66, 78, 34, "SAVE");
-        drawButton(g, x + 418, y + 66, 82, 34, "CREATE");
+        g.drawString(font, "PROFILE LIBRARY", mx, y + 24, 0xFF737D8B, false);
+        g.drawString(font, "Configurations", mx, y + 44, 0xFFF3F5F8, false);
+        g.drawString(font, "Save, switch and organize your client setup.", mx, y + 64, 0xFF858F9D, false);
 
-        g.drawString(font, "SAVED PROFILES", x + 22, y + 116, 0xFF8994A6, false);
-        g.drawString(font, "ACTIVE: " + ConfigManager.get().activeName(), x + 250, y + 116, 0xFF72D69A, false);
+        int formY = y + 91;
+        int detailsW = Math.max(160, Math.min(230, mw / 3));
+        int listW = mw - detailsW - 14;
+        Render2D.roundedRect(g, mx, formY, listW, 40, 8, 0xFF1B222B);
+        Render2D.outline(g, mx, formY, listW, 40, 8, 1, 0xFF35404C);
+        g.drawString(font, input.isEmpty() ? "Enter profile name..." : input,
+                mx + 13, formY + 16, input.isEmpty() ? 0xFF737D8B : 0xFFE8ECF2, false);
+        drawButton(g, mx + listW + 8, formY, 64, 40, "SAVE", true);
+        drawButton(g, mx + listW + 78, formY, Math.max(72, detailsW - 78), 40, "CREATE", false);
+
+        int sectionY = y + 150;
+        g.drawString(font, "SAVED CONFIGURATIONS", mx, sectionY, 0xFF7D8998, false);
         List<String> names = configs();
-        int listY = y + 136;
-        for (int i = scroll; i < names.size() && i < scroll + 5; i++) {
+        int listTop = sectionY + 23;
+        int rowH = 55;
+        int visibleRows = Math.max(1, Math.min(7, (y + h - 42 - listTop) / rowH));
+        Render2D.pushClip(g, mx, listTop, listW, y + h - 42 - listTop);
+        for (int i = scroll; i < names.size() && i < scroll + visibleRows; i++) {
             String name = names.get(i);
-            int rowY = listY + (i - scroll) * 37;
+            int rowY = listTop + (i - scroll) * rowH;
             boolean active = name.equals(ConfigManager.get().activeName());
             boolean chosen = name.equals(selected);
-            Render2D.roundedRect(g, x + 20, rowY, 480, 31, 6,
-                    chosen ? 0xFF303A48 : 0xFF1B222B);
-            if (chosen) Render2D.roundedRect(g, x + 20, rowY + 6, 2, 19, 1, 0xFFFF8A3D);
-            g.drawString(font, name, x + 32, rowY + 11, 0xFFE8ECF2, false);
-            g.drawString(font, active ? "ACTIVE" : "PROFILE", x + 430, rowY + 11,
-                    active ? 0xFF72D69A : 0xFF8994A6, false);
+            Render2D.roundedRect(g, mx, rowY, listW, 47, 8,
+                    chosen ? 0xFF30251F : 0xFF1B222B);
+            Render2D.outline(g, mx, rowY, listW, 47, 8, 1,
+                    chosen ? 0xFF8B4A27 : 0xFF2C3540);
+            if (active) Render2D.roundedRect(g, mx + 1, rowY + 8, 3, 31, 2, 0xFFFF7A18);
+            g.drawString(font, name, mx + 14, rowY + 10, 0xFFE8ECF2, false);
+            g.drawString(font, active ? "CURRENTLY ACTIVE" : "LOCAL PROFILE",
+                    mx + 14, rowY + 28, active ? 0xFF80D8A2 : 0xFF778392, false);
+            Render2D.roundedRect(g, mx + listW - 75, rowY + 12, 60, 23, 6,
+                    active ? 0xFF244333 : 0xFF29323D);
+            g.drawCenteredString(font, active ? "ACTIVE" : "SELECT", mx + listW - 45,
+                    rowY + 20, active ? 0xFF80D8A2 : 0xFFB9C2CE);
         }
-        drawButton(g, x + 20, y + 335, 100, 32, "LOAD");
-        drawButton(g, x + 130, y + 335, 100, 32, "DELETE");
-        drawButton(g, x + 380, y + 335, 120, 32, "OPEN FOLDER");
+        Render2D.popClip(g);
+
+        int dx = mx + listW + 14;
+        int dy = sectionY;
+        Render2D.roundedRect(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 0xFF171D25);
+        Render2D.outline(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 1, 0xFF2D3641);
+        g.drawString(font, "SELECTED PROFILE", dx + 14, dy + 16, 0xFF7D8998, false);
+        String shown = selected == null ? "No profile selected" : selected;
+        g.drawString(font, fit(shown, detailsW - 28), dx + 14, dy + 39, 0xFFF0F2F6, false);
+        boolean isActive = selected != null && selected.equals(ConfigManager.get().activeName());
+        Render2D.roundedRect(g, dx + 14, dy + 59, detailsW - 28, 29, 7,
+                isActive ? 0xFF244333 : 0xFF252D37);
+        g.drawCenteredString(font, isActive ? "ACTIVE PROFILE" : "SAVED LOCALLY",
+                dx + detailsW / 2, dy + 69, isActive ? 0xFF80D8A2 : 0xFFB9C2CE);
+
+        int actionY = dy + 112;
+        drawButton(g, dx + 14, actionY, detailsW - 28, 34, "LOAD PROFILE", true);
+        drawButton(g, dx + 14, actionY + 43, detailsW - 28, 34, "SAVE TO PROFILE", false);
+        drawButton(g, dx + 14, actionY + 86, detailsW - 28, 34, "DELETE PROFILE", false);
+        drawButton(g, dx + 14, actionY + 129, detailsW - 28, 34, "OPEN CONFIG FOLDER", false);
         g.drawString(font, "Profiles are stored locally in .minecraft/burnvisuals/configs",
-                x + 20, y + h - 18, 0xFF687484, false);
+                dx + 14, dy + h - (dy - y) - 59, 0xFF687484, false);
+
+        Render2D.rect(g, mx, y + h - 27, mw, 1, 0xFF2A303A);
+        g.drawString(font, "BURNVISUALS  /  CONFIGS", mx, y + h - 17, 0xFF697483, false);
+        g.drawString(font, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    private void drawButton(GuiGraphics g, int x, int y, int w, int h, String label) {
-        Render2D.roundedRect(g, x, y, w, h, 6, 0xFF29323E);
-        Render2D.outline(g, x, y, w, h, 6, 1, 0xFF3A4553);
-        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, 0xFFE8ECF2);
+    private String fit(String value, int maxWidth) {
+        String result = value;
+        while (!result.isEmpty() && font.width(result) > maxWidth) result = result.substring(0, result.length() - 1);
+        return result;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
-        int w = 520, h = 390, x = (width - w) / 2, y = (height - h) / 2;
-        if (Render2D.hovered(event.x(), event.y(), x + 332, y + 66, 78, 34)) {
+        int x = left(), y = top(), w = panelWidth(), sw = sidebarWidth();
+        int gap = Math.min(sw > 130 ? 49 : 43, Math.max(34, (panelHeight() - 250) / 4));
+        for (int i = 0; i < NAV.length; i++) {
+            int rowY = y + 108 + i * gap;
+            if (Render2D.hovered(event.x(), event.y(), x + 10, rowY, sw - 20, 37)) {
+                if (NAV[i] == Category.CONFIGS) return true;
+                minecraft.setScreen(new ClickGuiScreen(NAV[i]));
+                return true;
+            }
+        }
+
+        int mx = mainX(), mw = mainW(), formY = y + 91;
+        int detailsW = Math.max(160, Math.min(230, mw / 3));
+        int listW = mw - detailsW - 14;
+        if (Render2D.hovered(event.x(), event.y(), mx, formY, listW, 40)) return true;
+        if (Render2D.hovered(event.x(), event.y(), mx + listW + 8, formY, 64, 40)) {
             String name = input.trim().isEmpty() ? ConfigManager.DEFAULT_NAME : input.trim();
-            ConfigManager.get().save(name);
-            selected = ConfigManager.get().activeName();
+            if (ConfigManager.get().save(name)) selected = name;
             return true;
         }
-        if (Render2D.hovered(event.x(), event.y(), x + 418, y + 66, 82, 34)) {
+        if (Render2D.hovered(event.x(), event.y(), mx + listW + 78, formY, Math.max(72, detailsW - 78), 40)) {
             if (!input.trim().isEmpty() && ConfigManager.get().create(input.trim())) selected = input.trim();
             return true;
         }
+
+        int sectionY = y + 150, listTop = sectionY + 23, rowH = 55;
         List<String> names = configs();
-        int listY = y + 136;
-        for (int i = scroll; i < names.size() && i < scroll + 5; i++) {
-            int rowY = listY + (i - scroll) * 37;
-            if (Render2D.hovered(event.x(), event.y(), x + 20, rowY, 480, 31)) {
+        int visibleRows = Math.max(1, Math.min(7, (y + panelHeight() - 42 - listTop) / rowH));
+        for (int i = scroll; i < names.size() && i < scroll + visibleRows; i++) {
+            int rowY = listTop + (i - scroll) * rowH;
+            if (Render2D.hovered(event.x(), event.y(), mx, rowY, listW, 47)) {
                 selected = names.get(i);
                 input = selected;
                 return true;
             }
         }
-        if (Render2D.hovered(event.x(), event.y(), x + 20, y + 335, 100, 32) && selected != null) {
+
+        int dx = mx + listW + 14, dy = sectionY;
+        if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 112, detailsW - 28, 34)) {
             ConfigManager.get().load(selected);
             return true;
         }
-        if (Render2D.hovered(event.x(), event.y(), x + 130, y + 335, 100, 32) && selected != null
-                && !selected.equals(ConfigManager.DEFAULT_NAME)) {
-            ConfigManager.get().delete(selected);
-            selected = null;
+        if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 155, detailsW - 28, 34)) {
+            ConfigManager.get().save(selected);
             return true;
         }
-        if (Render2D.hovered(event.x(), event.y(), x + 380, y + 335, 120, 32)) {
+        if (selected != null && !selected.equals(ConfigManager.DEFAULT_NAME)
+                && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 198, detailsW - 28, 34)) {
+            ConfigManager.get().delete(selected);
+            selected = ConfigManager.get().activeName();
+            return true;
+        }
+        if (Render2D.hovered(event.x(), event.y(), dx + 14, dy + 241, detailsW - 28, 34)) {
             ConfigManager.get().openFolder();
             return true;
         }
@@ -111,7 +241,7 @@ public final class ConfigScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
-        scroll = Math.max(0, Math.min(Math.max(0, configs().size() - 5), scroll - (int) Math.signum(deltaY)));
+        scroll = Math.max(0, Math.min(Math.max(0, configs().size() - 1), scroll - (int) Math.signum(deltaY)));
         return true;
     }
 
@@ -125,7 +255,10 @@ public final class ConfigScreen extends Screen {
 
     @Override public boolean keyPressed(KeyEvent event) {
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) { minecraft.setScreen(new ClickGuiScreen()); return true; }
-        if (event.key() == GLFW.GLFW_KEY_BACKSPACE && !input.isEmpty()) { input = input.substring(0, input.length() - 1); return true; }
+        if (event.key() == GLFW.GLFW_KEY_BACKSPACE && !input.isEmpty()) {
+            input = input.substring(0, input.length() - 1);
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_ENTER && !input.trim().isEmpty()) {
             if (ConfigManager.get().create(input.trim())) selected = input.trim();
             return true;

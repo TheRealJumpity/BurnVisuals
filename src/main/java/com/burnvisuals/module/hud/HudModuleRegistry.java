@@ -405,12 +405,29 @@ public final class HudModuleRegistry {
         }
 
         if (ModuleManager.get().get("potion_effects") instanceof PotionEffectsModule effects && effects.enabled()) {
-            int count = client.player.getActiveEffects().size();
-            String value = "Effects  " + count + " active";
             var pos = HudLayoutManager.get().position("potion_effects");
-            int width = client.font.width(value) + 16;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            int row = 0;
+            for (var effect : client.player.getActiveEffects()) {
+                if (row >= effects.maxRows()) break;
+                String name = net.minecraft.network.chat.Component.translatable(effect.getDescriptionId()).getString();
+                if (effect.getAmplifier() > 0) name += " " + (effect.getAmplifier() + 1);
+                int ticks = effect.getDuration();
+                String time = effect.isInfiniteDuration() ? "∞"
+                        : String.format(java.util.Locale.ROOT, "%d:%02d", ticks / 1200, (ticks / 20) % 60);
+                String value = name + "  " + time;
+                int rowY = pos.y() + row * 23;
+                int width = Math.max(112, client.font.width(value) + 22);
+                Render2D.roundedRect(graphics, pos.x(), rowY, width, 20, 5, 0xD9151B26);
+                Render2D.roundedRect(graphics, pos.x(), rowY + 5, 2, 10, 1, accent);
+                graphics.drawString(client.font, name, pos.x() + 8, rowY + 6, text, false);
+                graphics.drawString(client.font, time, pos.x() + width - client.font.width(time) - 8,
+                        rowY + 6, muted, false);
+                row++;
+            }
+            if (row == 0) {
+                Render2D.roundedRect(graphics, pos.x(), pos.y(), 120, 20, 5, 0xD9151B26);
+                graphics.drawString(client.font, "No active effects", pos.x() + 8, pos.y() + 6, muted, false);
+            }
         }
 
         if (ModuleManager.get().get("held_item") instanceof HeldItemModule held && held.enabled()) {

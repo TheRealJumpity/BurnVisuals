@@ -47,9 +47,9 @@ public final class ClickGuiScreen extends Screen {
         super(Component.literal("BurnVisuals"));
     }
 
-    private int panelWidth() { return Math.min(PANEL_BASE_W, Math.max(340, width - 24)); }
-    private int panelHeight() { return Math.min(PANEL_BASE_H, Math.max(300, height - 24)); }
-    private int sidebarWidth() { return panelWidth() >= 650 ? 172 : 104; }
+    private int panelWidth() { return Math.min(PANEL_BASE_W, Math.max(300, width - 24)); }
+    private int panelHeight() { return Math.min(PANEL_BASE_H, Math.max(280, height - 24)); }
+    private int sidebarWidth() { return panelWidth() >= 650 ? 172 : panelWidth() >= 460 ? 112 : 72; }
     private int left() { return (width - panelWidth()) / 2; }
     private int top() { return (height - panelHeight()) / 2; }
     private int contentX() { return left() + sidebarWidth() + 24; }
@@ -103,6 +103,8 @@ public final class ClickGuiScreen extends Screen {
             case VISUALS -> "VIS";
             case WORLD -> "WRL";
             case UTILITIES -> "UTL";
+            case THEME -> "THM";
+            case CONFIGS -> "CFG";
             default -> "CFG";
         };
     }
@@ -141,13 +143,15 @@ public final class ClickGuiScreen extends Screen {
         // Brand rail
         Render2D.roundedGradientH(g, x + 18, y + 20, 36, 36, 10, accent, 0xFFFFA16D);
         g.drawString(font, "B", x + 31, y + 33, 0xFF17191E, false);
-        g.drawString(font, "BURN", x + 64, y + 22, 0xFFF2F4F7, false);
-        g.drawString(font, "VISUALS", x + 64, y + 35, 0xFF9AA1AC, false);
+        if (sw > 130) {
+            g.drawString(font, "BURN", x + 64, y + 22, 0xFFF2F4F7, false);
+            g.drawString(font, "VISUALS", x + 64, y + 35, 0xFF9AA1AC, false);
+        }
         Render2D.rect(g, x + 17, y + 68, sw - 34, 1, 0xFF292E37);
 
         g.drawString(font, "WORKSPACE", x + 19, y + 83, 0xFF737D8B, false);
         int navY = y + 103;
-        for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES}) {
+        for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES, Category.THEME, Category.CONFIGS}) {
             int rowY = navY + visibleCategoryIndex(item) * 43;
             boolean selected = item == category;
             boolean hovered = Render2D.hovered(mouseX, mouseY, x + 11, rowY, sw - 22, 35);
@@ -175,7 +179,7 @@ public final class ClickGuiScreen extends Screen {
         Render2D.roundedRect(g, x + 12, footerY + 31, sw - 24, 39, 8, 0xFF242A33);
         Render2D.roundedRect(g, x + 20, footerY + 39, 22, 22, 6, 0xFF3B2A22);
         g.drawString(font, "HUD", x + 24, footerY + 46, 0xFFFFB68A, false);
-        g.drawString(font, sw > 130 ? "HUD EDITOR" : "EDIT", x + (sw > 130 ? 51 : 49),
+        g.drawString(font, sw > 130 ? "HUD EDITOR" : "EDIT", x + (sw > 130 ? 51 : 18),
                 footerY + 45, 0xFFE0E4EA, false);
 
         // Workspace heading
@@ -272,7 +276,7 @@ public final class ClickGuiScreen extends Screen {
 
     private int visibleCategoryIndex(Category target) {
         int index = 0;
-        for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES}) {
+        for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES, Category.THEME, Category.CONFIGS}) {
             if (item == target) return index;
             index++;
         }
@@ -292,9 +296,11 @@ public final class ClickGuiScreen extends Screen {
         }
 
         int navY = y + 103;
-        for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES}) {
+        for (Category item : new Category[]{Category.HUD, Category.VISUALS, Category.WORLD, Category.UTILITIES, Category.THEME, Category.CONFIGS}) {
             int rowY = navY + visibleCategoryIndex(item) * 43;
             if (Render2D.hovered(mx, my, x + 11, rowY, sw - 22, 35)) {
+                if (item == Category.THEME) { minecraft.setScreen(new ThemeScreen()); return true; }
+                if (item == Category.CONFIGS) { minecraft.setScreen(new ConfigScreen()); return true; }
                 category = item;
                 scroll = 0;
                 searchFocused = false;

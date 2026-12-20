@@ -86,5 +86,19 @@
   "module.zoom.name": "Приближение",
   "module.zoom.desc": "Временно сужает поле зрения. Клавиша по умолчанию: C.",
   "setting.zoom_fov": "Поле зрения при приближении",
-  "setting.potion_effects_rows": "Максимум отображаемых эффектов"
+  "setting.potion_effects_rows": "Максимум отображаемых эффектов",
+  "module.player_trail.name": "След игрока",
+  "module.player_trail.desc": "Оставляет затухающий след за персонажем.",
+  "setting.player_trail_length": "Длительность следа",
+  "setting.player_trail_width": "Ширина следа",
+  "setting.player_trail_color": "Цвет следа",
+  "module.wings.name": "Крылья",
+  "module.wings.desc": "Отображает перьевые крылья на персонаже.",
+  "setting.wings_size": "Размер крыльев",
+  "setting.wings_color": "Цвет крыльев",
+  "module.china_hat.name": "Китайская шляпа",
+  "module.china_hat.desc": "Отображает настраиваемую коническую шляпу над персонажем.",
+  "setting.china_hat_radius": "Радиус шляпы",
+  "setting.china_hat_height": "Высота шляпы",
+  "setting.china_hat_color": "Цвет шляпы"
 }

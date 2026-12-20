@@ -38,5 +38,7 @@
   "module.dimension.desc": "Displays the dimension you are currently in.",
   "module.nearby_entities.name": "Nearby Entities",
   "module.nearby_entities.desc": "Counts living entities within 32 blocks of you.",
+  "module.target_info.name": "Target Info",
+  "module.target_info.desc": "Shows the name and distance of the entity under your crosshair.",
   "setting.label": "Label"
 }

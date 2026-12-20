@@ -236,7 +236,7 @@ public final class HudModuleRegistry {
 
         if (ModuleManager.get().get("waypoints") instanceof WaypointsModule waypoints && waypoints.enabled()) {
             var nearest = WaypointManager.get().all().stream()
-                    .filter(point -> point.dimension().equals(client.level.dimension().location().toString()))
+                    .filter(point -> point.dimension().equals(client.level.dimension().toString()))
                     .min(java.util.Comparator.comparingDouble(point -> {
                         double dx = point.x() + 0.5 - client.player.getX();
                         double dz = point.z() + 0.5 - client.player.getZ();

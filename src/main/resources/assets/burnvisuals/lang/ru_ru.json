@@ -34,5 +34,7 @@
   "module.weather.desc": "Показывает текущее состояние погоды в мире.",
   "module.chunk.name": "Координаты чанка",
   "module.chunk.desc": "Показывает координаты чанка в текущей позиции.",
+  "module.dimension.name": "Измерение",
+  "module.dimension.desc": "Показывает текущее измерение Minecraft.",
   "setting.label": "Label"
 }

@@ -72,5 +72,7 @@
   "setting.compass_degrees": "Show heading degrees",
   "module.inventory_preview.name": "Inventory Preview",
   "module.inventory_preview.desc": "Shows your hotbar and equipped armour in a compact panel.",
-  "setting.inventory_preview_armor": "Show armour row"
+  "setting.inventory_preview_armor": "Show armour row",
+  "module.cps.name": "CPS",
+  "module.cps.desc": "Displays live left and right mouse clicks per second."
 }

@@ -48,6 +48,7 @@
   "setting.label": "Label",
   "setting.crosshair_dot_shape": "Dot shape",
   "setting.crosshair_dot_color": "Dot colour",
+  "setting.crosshair_dot_outline": "Dark outline",
   "setting.weather_detail": "Weather label",
   "setting.chunk_vertical": "Show vertical chunk",
   "setting.dimension_format": "Dimension label",

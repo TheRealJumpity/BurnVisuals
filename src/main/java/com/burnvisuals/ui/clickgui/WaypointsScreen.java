@@ -146,25 +146,25 @@ public final class WaypointsScreen extends Screen {
 
         if (compact) {
             int actionY = y + h - 68;
-            int gap = 8;
-            int buttonW = Math.max(50, (mw - gap) / 2);
+            int compactGap = 8;
+            int buttonW = Math.max(50, (mw - compactGap) / 2);
             button(g, mx, actionY, buttonW, 32, "DELETE MARK", false);
             boolean hudOn = ModuleManager.get().get("waypoints") != null
                     && ModuleManager.get().get("waypoints").enabled();
-            button(g, mx + buttonW + gap, actionY, buttonW, 32,
+            button(g, mx + buttonW + compactGap, actionY, buttonW, 32,
                     hudOn ? "HUD: ON" : "HUD: OFF", hudOn);
         } else {
             if (compact) {
             int actionY = y + panelHeight() - 68;
-            int gap = 8;
-            int buttonW = Math.max(50, (mw - gap) / 2);
+            int compactGap = 8;
+            int buttonW = Math.max(50, (mw - compactGap) / 2);
             if (selected != null && Render2D.hovered(event.x(), event.y(), mx, actionY, buttonW, 32)) {
                 WaypointManager.get().remove(selected);
                 ConfigManager.get().saveActive();
                 selected = null;
                 return true;
             }
-            if (Render2D.hovered(event.x(), event.y(), mx + buttonW + gap, actionY, buttonW, 32)) {
+            if (Render2D.hovered(event.x(), event.y(), mx + buttonW + compactGap, actionY, buttonW, 32)) {
                 var module = ModuleManager.get().get("waypoints");
                 if (module != null) module.toggle();
                 ConfigManager.get().saveActive();

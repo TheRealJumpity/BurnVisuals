@@ -23,6 +23,8 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("speed", new Position(8, 133));
         positions.put("totem_counter", new Position(8, 158));
         positions.put("armor_status", new Position(8, 183));
+        positions.put("potion_effects", new Position(8, 208));
+        positions.put("held_item", new Position(8, 233));
         positions.put("weather", new Position(8, 258));
         positions.put("chunk", new Position(8, 283));
         positions.put("dimension", new Position(8, 308));

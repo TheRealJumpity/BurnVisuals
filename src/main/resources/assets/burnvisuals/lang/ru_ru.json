@@ -5,12 +5,12 @@
   "category.utilities": "Утилиты",
   "category.theme": "Тема",
   "category.configs": "Конфигурации",
-  "module.watermark.name": "Watermark",
-  "module.watermark.desc": "Displays a compact BurnVisuals label.",
+  "module.watermark.name": "Водяной знак",
+  "module.watermark.desc": "Показывает компактную надпись BurnVisuals.",
   "module.fps.name": "FPS",
-  "module.fps.desc": "Displays the current client frame rate.",
-  "module.coordinates.name": "Coordinates",
-  "module.coordinates.desc": "Displays your current block coordinates.",
+  "module.fps.desc": "Показывает текущую частоту кадров клиента.",
+  "module.coordinates.name": "Координаты",
+  "module.coordinates.desc": "Показывает текущие координаты блока.",
   "module.direction.name": "Направление",
   "module.direction.desc": "Показывает направление взгляда.",
   "module.biome.name": "Биом",
@@ -40,5 +40,5 @@
   "module.nearby_entities.desc": "Считает живых сущностей в радиусе 32 блоков.",
   "module.target_info.name": "Информация о цели",
   "module.target_info.desc": "Показывает имя и расстояние до сущности под прицелом.",
-  "setting.label": "Label"
+  "setting.label": "Текст"
 }

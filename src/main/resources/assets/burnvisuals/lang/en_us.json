@@ -17,5 +17,7 @@
   "module.biome.desc": "Displays the biome you are currently in.",
   "module.ping.name": "Ping",
   "module.ping.desc": "Displays your current server latency in milliseconds.",
+  "module.speed.name": "Speed",
+  "module.speed.desc": "Displays your horizontal movement speed in metres per second.",
   "setting.label": "Label"
 }

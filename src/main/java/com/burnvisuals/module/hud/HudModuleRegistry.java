@@ -4,6 +4,7 @@ import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.visuals.CrosshairDotModule;
 import com.burnvisuals.module.visuals.CrosshairTargetRingModule;
+import com.burnvisuals.module.visuals.PlayerCardsModule;
 import com.burnvisuals.module.world.WeatherModule;
 import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.module.world.DimensionModule;
@@ -41,6 +42,7 @@ public final class HudModuleRegistry {
         modules.register(new TargetInfoModule());
         modules.register(new CrosshairDotModule());
         modules.register(new CrosshairTargetRingModule());
+        modules.register(new PlayerCardsModule());
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
         modules.register(new DimensionModule());
@@ -58,6 +60,11 @@ public final class HudModuleRegistry {
         int accent = ThemeManager.get().accent1();
         int text = ThemeManager.get().text();
         int muted = ThemeManager.get().muted();
+        float hudScale = HudLayoutManager.get().hudScale();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(client.getWindow().getGuiScaledWidth() * 0.5f, client.getWindow().getGuiScaledHeight() * 0.5f);
+        graphics.pose().scale(hudScale, hudScale);
+        graphics.pose().translate(-client.getWindow().getGuiScaledWidth() * 0.5f, -client.getWindow().getGuiScaledHeight() * 0.5f);
 
         if (ModuleManager.get().get("crosshair_dot") instanceof CrosshairDotModule dot && dot.enabled()) {
             float centerX = client.getWindow().getGuiScaledWidth() * 0.5f;
@@ -326,5 +333,32 @@ public final class HudModuleRegistry {
                 }
             }
         }
+
+        if (ModuleManager.get().get("player_cards") instanceof PlayerCardsModule players && players.enabled()) {
+            int cardX = client.getWindow().getGuiScaledWidth() - 148;
+            int cardY = 42;
+            int shown = 0;
+            for (var other : client.level.players()) {
+                if (other == client.player || !other.isAlive() || !client.player.hasLineOfSight(other)) continue;
+                double distance = client.player.distanceTo(other);
+                if (distance > players.maxDistance() || shown >= 5) continue;
+                String name = other.getName().getString();
+                String detail = String.format(java.util.Locale.ROOT, "%.1fm", distance);
+                int rowY = cardY + shown * 30;
+                Render2D.roundedRect(graphics, cardX, rowY, 138, 25, 6, 0xD9151922);
+                Render2D.roundedRect(graphics, cardX, rowY, 2, 25, 1, accent);
+                graphics.drawString(client.font, name, cardX + 9, rowY + 4, text, false);
+                if (players.showHealth()) {
+                    float health = Math.max(0f, Math.min(1f, other.getHealth() / Math.max(1f, other.getMaxHealth())));
+                    graphics.drawString(client.font, detail + "  " + Math.round(other.getHealth()) + " HP", cardX + 9, rowY + 14, muted, false);
+                    Render2D.roundedRect(graphics, cardX + 91, rowY + 18, 38, 3, 1, 0xFF303640);
+                    Render2D.roundedRect(graphics, cardX + 91, rowY + 18, 38 * health, 3, 1, health > 0.5f ? 0xFF55D68B : 0xFFFFB35C);
+                } else {
+                    graphics.drawString(client.font, detail, cardX + 9, rowY + 14, muted, false);
+                }
+                shown++;
+            }
+        }
+        graphics.pose().popMatrix();
     }
 }

@@ -77,5 +77,10 @@
   "module.cps.desc": "Показывает количество нажатий левой и правой кнопки мыши в секунду.",
   "module.waypoints.name": "Метки",
   "module.waypoints.desc": "Сохраняет координаты и показывает расстояние до ближайшей метки.",
-  "setting.waypoints_coordinates": "Показывать координаты метки"
+  "setting.waypoints_coordinates": "Показывать координаты метки",
+  "module.jump_circles.name": "Круги прыжка",
+  "module.jump_circles.desc": "Рисует расширяющиеся кольца при прыжке с проверкой глубины.",
+  "setting.jump_circle_radius": "Радиус кольца",
+  "setting.jump_circle_duration": "Время затухания",
+  "setting.jump_circle_color": "Цвет кольца"
 }

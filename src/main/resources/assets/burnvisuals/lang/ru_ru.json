@@ -40,5 +40,6 @@
   "module.nearby_entities.desc": "Считает живых сущностей в радиусе 32 блоков.",
   "module.target_info.name": "Информация о цели",
   "module.target_info.desc": "Показывает имя и расстояние до сущности под прицелом.",
+  "setting.target_info_distance": "Показывать расстояние",
   "setting.label": "Текст"
 }

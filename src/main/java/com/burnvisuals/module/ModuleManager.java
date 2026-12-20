@@ -57,8 +57,26 @@ public final class ModuleManager implements ConfigSection {
 
     @Override public void load(JsonObject json) {
         for (Module module : modules.values()) {
-            if (json.has(module.id()) && json.get(module.id()).isJsonObject())
-                module.load(json.getAsJsonObject(module.id()));
+            JsonObject saved = json.has(module.id()) && json.get(module.id()).isJsonObject()
+                    ? json.getAsJsonObject(module.id()) : legacyEntry(json, module.id());
+            if (saved != null) module.load(saved);
         }
+    }
+
+    /** Read earlier profile keys so existing installs keep their module state. */
+    private JsonObject legacyEntry(JsonObject json, String id) {
+        String legacy = switch (id) {
+            case "keystrokes" -> "keybinds";
+            case "inventory_preview" -> "inventory_hud";
+            case "armor_status" -> "armor_hud";
+            case "potion_effects" -> "potion_hud";
+            case "coordinates" -> "coordinates_hud";
+            case "player_cards" -> "near_players";
+            case "target_info" -> "targethud";
+            case "crosshair_dot" -> "crosshair";
+            default -> null;
+        };
+        return legacy != null && json.has(legacy) && json.get(legacy).isJsonObject()
+                ? json.getAsJsonObject(legacy) : null;
     }
 }

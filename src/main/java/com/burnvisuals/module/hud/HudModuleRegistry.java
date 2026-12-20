@@ -20,9 +20,7 @@ import net.minecraft.resources.Identifier;
 
 /** Registers the first functional HUD modules and their single HUD render layer. */
 public final class HudModuleRegistry {
-    private static final java.util.ArrayDeque<Integer> FPS_SAMPLES = new java.util.ArrayDeque<>();
-    private static int fpsSampleTicks;
-
+    private static final com.burnvisuals.module.hud.PerformanceMonitor PERFORMANCE = new com.burnvisuals.module.hud.PerformanceMonitor();
     private HudModuleRegistry() { }
 
     public static void initialize() {
@@ -101,24 +99,25 @@ public final class HudModuleRegistry {
 
 
         if (ModuleManager.get().get("fps_graph") instanceof FpsGraphModule graph && graph.enabled()) {
-            if (++fpsSampleTicks >= 10) {
-                fpsSampleTicks = 0;
-                if (FPS_SAMPLES.size() >= 48) FPS_SAMPLES.removeFirst();
-                FPS_SAMPLES.addLast(Math.max(0, Math.min(240, client.getFps())));
-            }
+            PERFORMANCE.recordFrame(client.getFps());
             var pos = HudLayoutManager.get().position("fps_graph");
-            int graphWidth = 104;
-            int graphHeight = 34;
+            int graphWidth = 160;
+            int graphHeight = 48;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), graphWidth, graphHeight, 5, 0xB9151B26);
             graphics.drawString(client.font, "FPS", pos.x() + 6, pos.y() + 4, muted, false);
+            graphics.drawString(client.font, Integer.toString(client.getFps()), pos.x() + 34, pos.y() + 4, text, false);
+            graphics.drawString(client.font, "AVG " + PERFORMANCE.averageFps()
+                    + "  MIN " + PERFORMANCE.minimumFps()
+                    + "  MAX " + PERFORMANCE.maximumFps(), pos.x() + 6, pos.y() + 17, muted, false);
+            graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "FRAME %.1f ms", PERFORMANCE.averageFrameTimeMs()),
+                    pos.x() + 6, pos.y() + 31, muted, false);
             int index = 0;
-            for (int sample : FPS_SAMPLES) {
-                int barHeight = Math.max(1, Math.round(sample / 240.0f * 18.0f));
-                int barX = pos.x() + 6 + index * 2;
-                Render2D.rect(graphics, barX, pos.y() + 27 - barHeight, 1, barHeight, accent);
+            for (int sample : PERFORMANCE.samples()) {
+                int barHeight = Math.max(1, Math.round(Math.min(240, sample) / 240.0f * 11.0f));
+                int barX = pos.x() + 6 + index * 3;
+                Render2D.rect(graphics, barX, pos.y() + 46 - barHeight, 2, barHeight, accent);
                 index++;
             }
-            graphics.drawString(client.font, Integer.toString(client.getFps()), pos.x() + 72, pos.y() + 4, text, false);
         }
 
         if (ModuleManager.get().get("coordinates") instanceof CoordinatesModule coordinates && coordinates.enabled()) {

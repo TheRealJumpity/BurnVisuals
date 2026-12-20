@@ -74,5 +74,8 @@
   "module.inventory_preview.desc": "Показывает панель быстрого доступа и надетую броню.",
   "setting.inventory_preview_armor": "Показывать броню",
   "module.cps.name": "КПС",
-  "module.cps.desc": "Показывает количество нажатий левой и правой кнопки мыши в секунду."
+  "module.cps.desc": "Показывает количество нажатий левой и правой кнопки мыши в секунду.",
+  "module.waypoints.name": "Метки",
+  "module.waypoints.desc": "Сохраняет координаты и показывает расстояние до ближайшей метки.",
+  "setting.waypoints_coordinates": "Показывать координаты метки"
 }

@@ -41,5 +41,6 @@
   "module.target_info.name": "Target Info",
   "module.target_info.desc": "Shows the name and distance of the entity under your crosshair.",
   "setting.target_info_distance": "Show distance",
-  "setting.label": "Label"
+  "setting.label": "Label",
+  "setting.crosshair_dot_shape": "Dot shape"
 }

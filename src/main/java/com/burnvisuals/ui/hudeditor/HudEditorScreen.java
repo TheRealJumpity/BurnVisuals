@@ -34,12 +34,14 @@ public final class HudEditorScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x99000000);
         g.drawString(font, "HUD EDITOR", 14, 14, 0xFFF2F4F8, false);
-        g.drawString(font, "Drag widgets | G: grid snap " + (gridSnap ? "ON" : "OFF") + " | ESC: save and close", 14, 30, 0xFF9AA6B7, false);
+        g.drawString(font, "Drag widgets | Scroll / +/-: resize HUD (" + Math.round(HudLayoutManager.get().hudScale() * 100) + "%) | G: grid snap | ESC: save", 14, 30, 0xFF9AA6B7, false);
         int resetX = width - 126;
         Render2D.roundedRect(g, resetX, 10, 112, 24, 6, 0xFF263341);
         Render2D.outline(g, resetX, 10, 112, 24, 6, 1, 0xFF55D6C2);
         g.drawString(font, "RESET LAYOUT", resetX + 12, 18, 0xFFF4F6FA, false);
 
+        float scale = HudLayoutManager.get().hudScale();
+        Render2D.pushScale(g, width * 0.5f, height * 0.5f, scale);
         for (int i = 0; i < IDS.length; i++) {
             var pos = HudLayoutManager.get().position(IDS[i]);
             int py = drawY(IDS[i]);
@@ -47,12 +49,15 @@ public final class HudEditorScreen extends Screen {
             Render2D.outline(g, pos.x(), py, WIDTHS[i], HEIGHT, 7, 1, 0xFF55D6C2);
             g.drawString(font, LABELS[i], pos.x() + 10, py + 8, 0xFFF4F6FA, false);
         }
+        Render2D.popTransform(g);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
+            double mx = (event.x() - width * 0.5) / HudLayoutManager.get().hudScale() + width * 0.5;
+            double my = (event.y() - height * 0.5) / HudLayoutManager.get().hudScale() + height * 0.5;
             int resetX = width - 126;
             if (Render2D.hovered(event.x(), event.y(), resetX, 10, 112, 24)) {
                 draggingId = null;
@@ -63,10 +68,10 @@ public final class HudEditorScreen extends Screen {
             for (int i = 0; i < IDS.length; i++) {
                 var pos = HudLayoutManager.get().position(IDS[i]);
                 int py = drawY(IDS[i]);
-                if (Render2D.hovered(event.x(), event.y(), pos.x(), py, WIDTHS[i], HEIGHT)) {
+                if (Render2D.hovered(mx, my, pos.x(), py, WIDTHS[i], HEIGHT)) {
                     draggingId = IDS[i];
-                    grabX = event.x() - pos.x();
-                    grabY = event.y() - py;
+                    grabX = mx - pos.x();
+                    grabY = my - py;
                     return true;
                 }
             }
@@ -77,8 +82,10 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (draggingId != null && event.button() == 0) {
-            int x = Math.max(0, Math.min(width - 40, (int) (event.x() - grabX)));
-            int y = Math.max(0, Math.min(height - HEIGHT, (int) (event.y() - grabY)));
+            double mx = (event.x() - width * 0.5) / HudLayoutManager.get().hudScale() + width * 0.5;
+            double my = (event.y() - height * 0.5) / HudLayoutManager.get().hudScale() + height * 0.5;
+            int x = Math.max(0, Math.min(width - 40, (int) (mx - grabX)));
+            int y = Math.max(0, Math.min(height - HEIGHT, (int) (my - grabY)));
             if (gridSnap) {
                 x = Math.round(x / 4.0f) * 4;
                 y = Math.round(y / 4.0f) * 4;
@@ -96,7 +103,24 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        HudLayoutManager.get().setHudScale(HudLayoutManager.get().hudScale() + (float) deltaY * 0.05f);
+        ConfigManager.get().saveActive();
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_EQUAL || event.key() == GLFW.GLFW_KEY_KP_ADD) {
+            HudLayoutManager.get().setHudScale(HudLayoutManager.get().hudScale() + 0.05f);
+            ConfigManager.get().saveActive();
+            return true;
+        }
+        if (event.key() == GLFW.GLFW_KEY_MINUS || event.key() == GLFW.GLFW_KEY_KP_SUBTRACT) {
+            HudLayoutManager.get().setHudScale(HudLayoutManager.get().hudScale() - 0.05f);
+            ConfigManager.get().saveActive();
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_G) {
             gridSnap = !gridSnap;
             return true;

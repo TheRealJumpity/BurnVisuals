@@ -20,6 +20,7 @@ public final class HudLayoutManager implements ConfigSection {
         positions.clear();
         positions.put("watermark", new Position(8, 8));
         positions.put("fps", new Position(8, 33));
+        positions.put("fps_graph", new Position(8, 58));
         positions.put("coordinates", new Position(8, -28));
         positions.put("direction", new Position(8, 58));
         positions.put("biome", new Position(8, 83));

@@ -6,8 +6,10 @@ import com.burnvisuals.render.Render2D;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 /** Drag the real HUD widgets; positions are persisted by HudLayoutManager. */
 public final class HudEditorScreen extends Screen {
@@ -19,6 +21,7 @@ public final class HudEditorScreen extends Screen {
     private String draggingId;
     private double grabX;
     private double grabY;
+    private boolean gridSnap = true;
 
     public HudEditorScreen() { super(Component.literal("BurnVisuals HUD Editor")); }
 
@@ -31,7 +34,7 @@ public final class HudEditorScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x99000000);
         g.drawString(font, "HUD EDITOR", 14, 14, 0xFFF2F4F8, false);
-        g.drawString(font, "Drag any widget to reposition it. ESC closes and saves.", 14, 30, 0xFF9AA6B7, false);
+        g.drawString(font, "Drag widgets | G: grid snap " + (gridSnap ? "ON" : "OFF") + " | ESC: save and close", 14, 30, 0xFF9AA6B7, false);
         int resetX = width - 126;
         Render2D.roundedRect(g, resetX, 10, 112, 24, 6, 0xFF263341);
         Render2D.outline(g, resetX, 10, 112, 24, 6, 1, 0xFF55D6C2);
@@ -76,6 +79,10 @@ public final class HudEditorScreen extends Screen {
         if (draggingId != null && event.button() == 0) {
             int x = Math.max(0, Math.min(width - 40, (int) (event.x() - grabX)));
             int y = Math.max(0, Math.min(height - HEIGHT, (int) (event.y() - grabY)));
+            if (gridSnap) {
+                x = Math.round(x / 4.0f) * 4;
+                y = Math.round(y / 4.0f) * 4;
+            }
             HudLayoutManager.get().setPosition(draggingId, x, y);
             return true;
         }
@@ -86,6 +93,19 @@ public final class HudEditorScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent event) {
         if (event.button() == 0) draggingId = null;
         return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_G) {
+            gridSnap = !gridSnap;
+            return true;
+        }
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override public void onClose() {

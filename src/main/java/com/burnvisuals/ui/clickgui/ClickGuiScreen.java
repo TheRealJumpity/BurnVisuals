@@ -103,6 +103,9 @@ public final class ClickGuiScreen extends Screen {
                 Render2D.roundedRect(g, contentX, rowY, PANEL_W - 226, 48, 8, 0xFF1C2330);
                 g.drawString(font, module.displayName(), contentX + 12, rowY + 8, 0xFFE9EDF4, false);
                 g.drawString(font, module.description(), contentX + 12, rowY + 25, 0xFF8995A7, false);
+                if (!module.settings().isEmpty()) {
+                    g.drawString(font, "SET", x + PANEL_W - 118, rowY + 18, 0xFF8995A7, false);
+                }
                 int sx = x + PANEL_W - 74;
                 Render2D.roundedRect(g, sx, rowY + 13, 34, 20, 10,
                         module.enabled() ? ThemeManager.get().accent1() : 0xFF3A4352);
@@ -150,7 +153,11 @@ public final class ClickGuiScreen extends Screen {
             int rowY = y + 98 - scroll;
             for (Module module : visible) {
                 if (Render2D.hovered(mouseX, mouseY, contentX, rowY, PANEL_W - 226, 48)) {
-                    module.toggle();
+                    if (!module.settings().isEmpty() && mouseX >= x + PANEL_W - 132) {
+                        minecraft.setScreen(new ModuleSettingsScreen(module));
+                    } else {
+                        module.toggle();
+                    }
                     return true;
                 }
                 rowY += 56;

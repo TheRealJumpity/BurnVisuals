@@ -35,6 +35,11 @@ public final class AnubisWorkspaceScreen extends Screen {
     private final Map<Category, Integer> panelY = new EnumMap<>(Category.class);
     private final Map<Category, Integer> panelScroll = new EnumMap<>(Category.class);
     private final Map<Category, Boolean> collapsed = new EnumMap<>(Category.class);
+    private final Map<Category, Integer> customHeight = new EnumMap<>(Category.class);
+    private boolean resizing;
+    private Category resizingCategory;
+    private int resizeStartY;
+    private int resizeStartHeight;
     private String search = "";
     private boolean searchFocused;
     private Category dragging;
@@ -81,7 +86,9 @@ public final class AnubisWorkspaceScreen extends Screen {
 
     private int panelHeight(Category category) {
         if (collapsed.getOrDefault(category, false)) return HEADER_H;
-        return Math.min(Math.max(HEADER_H + 36, height - panelY.get(category) - 12), 440);
+        int fallback = Math.min(Math.max(HEADER_H + 36, height - panelY.get(category) - 12), 440);
+        return Math.min(Math.max(HEADER_H + 48, customHeight.getOrDefault(category, fallback)),
+                Math.max(HEADER_H + 48, height - panelY.get(category) - 8));
     }
 
     private void drawPanel(GuiGraphics g, Category category, int mouseX, int mouseY) {
@@ -127,6 +134,8 @@ public final class AnubisWorkspaceScreen extends Screen {
             }
         }
         Render2D.popClip(g);
+        // Visible resize grip; drag the lower-right corner to change panel height.
+        Render2D.roundedRect(g, x + PANEL_W - 13, y + h - 10, 8, 5, 2, 0xFF657386);
     }
 
     private String trim(String value, int maxWidth) {
@@ -172,6 +181,19 @@ public final class AnubisWorkspaceScreen extends Screen {
         for (int i = PANELS.length - 1; i >= 0; i--) {
             Category category = PANELS[i];
             int x = panelX.get(category), y = panelY.get(category);
+            int h = panelHeight(category);
+            if (!collapsed.get(category) && Render2D.hovered(mx, my, x + PANEL_W - 17, y + h - 15, 17, 15)) {
+                resizing = true;
+                resizingCategory = category;
+                resizeStartY = my;
+                resizeStartHeight = h;
+                return true;
+            }
+        }
+
+        for (int i = PANELS.length - 1; i >= 0; i--) {
+            Category category = PANELS[i];
+            int x = panelX.get(category), y = panelY.get(category);
             if (!Render2D.hovered(mx, my, x, y, PANEL_W, HEADER_H)) continue;
             if (mx >= x + PANEL_W - 23) {
                 collapsed.put(category, !collapsed.get(category));
@@ -210,6 +232,12 @@ public final class AnubisWorkspaceScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        if (resizing && resizingCategory != null && event.button() == 0) {
+            int next = resizeStartHeight + (int) event.y() - resizeStartY;
+            customHeight.put(resizingCategory, Math.max(HEADER_H + 48,
+                    Math.min(height - panelY.get(resizingCategory) - 8, next)));
+            return true;
+        }
         if (dragging != null && event.button() == 0) {
             int x = (int) event.x() - dragOffsetX;
             int y = (int) event.y() - dragOffsetY;
@@ -223,6 +251,8 @@ public final class AnubisWorkspaceScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         dragging = null;
+        resizing = false;
+        resizingCategory = null;
         return super.mouseReleased(event);
     }
 

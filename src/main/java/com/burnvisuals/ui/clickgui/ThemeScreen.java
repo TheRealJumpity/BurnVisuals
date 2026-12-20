@@ -63,6 +63,10 @@ public final class ThemeScreen extends Screen {
         g.drawString(font, "GUI SCALE", x + 255, controlsY + 83, 0xFF8994A6, false);
         g.drawString(font, String.format(java.util.Locale.ROOT, "%.0f%%", theme.guiScale() * 100),
                 x + 330, controlsY + 83, 0xFFE8ECF2, false);
+        Render2D.roundedRect(g, x + 410, controlsY + 76, 32, 26, 6, 0xFF202732);
+        Render2D.roundedRect(g, x + 450, controlsY + 76, 32, 26, 6, 0xFF202732);
+        g.drawCenteredString(font, "-", x + 426, controlsY + 84, 0xFFE8ECF2);
+        g.drawCenteredString(font, "+", x + 466, controlsY + 84, 0xFFE8ECF2);
         g.drawString(font, "BURNVISUALS  /  THEME STUDIO", x + 20, y + h - 19, 0xFF687484, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
@@ -90,7 +94,9 @@ public final class ThemeScreen extends Screen {
             theme.setHudCornerRadius(theme.hudCornerRadius() + 1);
         } else if (Render2D.hovered(event.x(), event.y(), x + 112, controlsY + 76, 54, 26)) {
             theme.setHudShadow(!theme.hudShadow());
-        } else if (Render2D.hovered(event.x(), event.y(), x + 315, controlsY + 72, 80, 32)) {
+        } else if (Render2D.hovered(event.x(), event.y(), x + 410, controlsY + 76, 32, 26)) {
+            theme.setGuiScale(theme.guiScale() - 0.05f);
+        } else if (Render2D.hovered(event.x(), event.y(), x + 450, controlsY + 76, 32, 26)) {
             theme.setGuiScale(theme.guiScale() + 0.05f);
         }
         ConfigManager.get().saveActive();

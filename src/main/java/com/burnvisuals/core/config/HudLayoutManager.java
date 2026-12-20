@@ -68,6 +68,14 @@ public final class HudLayoutManager implements ConfigSection {
     }
 
     @Override public void load(JsonObject root) {
+        // Older configs placed coordinates at the bottom-left. Reserve that slot
+        // for the newly added CPS widget while preserving explicitly edited layouts.
+        if (!root.has("cps") && root.has("coordinates") && root.get("coordinates").isJsonObject()) {
+            JsonObject oldCoordinates = root.getAsJsonObject("coordinates");
+            if (oldCoordinates.has("y") && oldCoordinates.get("y").getAsInt() == -28) {
+                oldCoordinates.addProperty("y", -52);
+            }
+        }
         if (root.has("hud_scale") && root.get("hud_scale").isJsonPrimitive()) {
             try { setHudScale(root.get("hud_scale").getAsFloat()); } catch (RuntimeException ignored) { }
         }

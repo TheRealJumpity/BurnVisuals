@@ -25,6 +25,11 @@ public final class HudEditorScreen extends Screen {
 
     public HudEditorScreen() { super(Component.literal("BurnVisuals HUD Editor")); }
 
+    private int drawX(String id) {
+        int stored = HudLayoutManager.get().position(id).x();
+        return stored < 0 ? width + stored : stored;
+    }
+
     private int drawY(String id) {
         int stored = HudLayoutManager.get().position(id).y();
         return stored < 0 ? height + stored : stored;
@@ -43,11 +48,11 @@ public final class HudEditorScreen extends Screen {
         float scale = HudLayoutManager.get().hudScale();
         Render2D.pushScale(g, width * 0.5f, height * 0.5f, scale);
         for (int i = 0; i < IDS.length; i++) {
-            var pos = HudLayoutManager.get().position(IDS[i]);
+            int px = drawX(IDS[i]);
             int py = drawY(IDS[i]);
-            Render2D.roundedRect(g, pos.x(), py, WIDTHS[i], HEIGHT, 7, 0xE51A202B);
-            Render2D.outline(g, pos.x(), py, WIDTHS[i], HEIGHT, 7, 1, 0xFF55D6C2);
-            g.drawString(font, LABELS[i], pos.x() + 10, py + 8, 0xFFF4F6FA, false);
+            Render2D.roundedRect(g, px, py, WIDTHS[i], HEIGHT, 7, 0xE51A202B);
+            Render2D.outline(g, px, py, WIDTHS[i], HEIGHT, 7, 1, 0xFF55D6C2);
+            g.drawString(font, LABELS[i], px + 10, py + 8, 0xFFF4F6FA, false);
         }
         Render2D.popTransform(g);
         super.render(g, mouseX, mouseY, partialTick);
@@ -66,11 +71,11 @@ public final class HudEditorScreen extends Screen {
                 return true;
             }
             for (int i = 0; i < IDS.length; i++) {
-                var pos = HudLayoutManager.get().position(IDS[i]);
+                int px = drawX(IDS[i]);
                 int py = drawY(IDS[i]);
-                if (Render2D.hovered(mx, my, pos.x(), py, WIDTHS[i], HEIGHT)) {
+                if (Render2D.hovered(mx, my, px, py, WIDTHS[i], HEIGHT)) {
                     draggingId = IDS[i];
-                    grabX = mx - pos.x();
+                    grabX = mx - px;
                     grabY = my - py;
                     return true;
                 }

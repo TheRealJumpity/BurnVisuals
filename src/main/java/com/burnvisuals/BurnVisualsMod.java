@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.burnvisuals.core.config.ConfigManager;
 import com.burnvisuals.core.config.HudLayoutManager;
+import com.burnvisuals.core.config.WaypointManager;
 import com.burnvisuals.core.event.EventBus;
 import com.burnvisuals.core.event.events.TickEvent;
 import com.burnvisuals.core.event.events.WorldLoadEvent;
@@ -43,6 +44,7 @@ public final class BurnVisualsMod implements ClientModInitializer {
         configs.registerSection(ThemeManager.get());
         configs.registerSection(ModuleManager.get());
         configs.registerSection(HudLayoutManager.get());
+        configs.registerSection(WaypointManager.get());
         HudModuleRegistry.initialize();
         configs.loadActive();
 

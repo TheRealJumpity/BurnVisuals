@@ -25,7 +25,7 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("watermark", new Position(8, 8));
         positions.put("fps", new Position(8, 33));
         positions.put("fps_graph", new Position(8, 58));
-        positions.put("coordinates", new Position(8, -28));
+        positions.put("coordinates", new Position(8, -52));
         positions.put("direction", new Position(8, 58));
         positions.put("biome", new Position(8, 83));
         positions.put("ping", new Position(8, 108));
@@ -39,6 +39,10 @@ public final class HudLayoutManager implements ConfigSection {
         positions.put("dimension", new Position(8, 308));
         positions.put("nearby_entities", new Position(8, 333));
         positions.put("target_info", new Position(8, 358));
+        positions.put("keystrokes", new Position(8, 383));
+        positions.put("compass", new Position(8, 462));
+        positions.put("inventory_preview", new Position(8, 510));
+        positions.put("cps", new Position(8, -28));
     }
 
     public Position position(String id) {
@@ -64,6 +68,14 @@ public final class HudLayoutManager implements ConfigSection {
     }
 
     @Override public void load(JsonObject root) {
+        // Older configs placed coordinates at the bottom-left. Reserve that slot
+        // for the newly added CPS widget while preserving explicitly edited layouts.
+        if (!root.has("cps") && root.has("coordinates") && root.get("coordinates").isJsonObject()) {
+            JsonObject oldCoordinates = root.getAsJsonObject("coordinates");
+            if (oldCoordinates.has("y") && oldCoordinates.get("y").getAsInt() == -28) {
+                oldCoordinates.addProperty("y", -52);
+            }
+        }
         if (root.has("hud_scale") && root.get("hud_scale").isJsonPrimitive()) {
             try { setHudScale(root.get("hud_scale").getAsFloat()); } catch (RuntimeException ignored) { }
         }

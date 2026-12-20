@@ -110,12 +110,15 @@ public final class WaypointsScreen extends Screen {
                 y + 64, 0xFF858F9D, false);
 
         int formY = y + 91;
-        int detailsW = Math.max(160, Math.min(230, mw / 3));
-        int listW = mw - detailsW - 14;
-        Render2D.roundedRect(g, mx, formY, Math.max(80, listW - 150), 40, 8, 0xFF1B222B);
-        Render2D.outline(g, mx, formY, Math.max(80, listW - 150), 40, 8, 1, 0xFF35404C);
+        boolean compact = mw < 500;
+        int detailsW = compact ? 0 : Math.max(190, Math.min(250, mw / 3));
+        int listW = compact ? mw : mw - detailsW - 14;
+        int inputW = compact ? Math.max(50, listW - 140) : Math.max(80, listW - 150);
+        int saveW = compact ? listW - inputW - 6 : 140;
+        Render2D.roundedRect(g, mx, formY, inputW, 40, 8, 0xFF1B222B);
+        Render2D.outline(g, mx, formY, inputW, 40, 8, 1, 0xFF35404C);
         g.drawString(font, input, mx + 13, formY + 16, 0xFFE8ECF2, false);
-        button(g, mx + listW - 140, formY, 140, 40, "SAVE CURRENT", true);
+        button(g, mx + inputW + 6, formY, saveW, 40, "SAVE CURRENT", true);
 
         int sectionY = y + 150;
         g.drawString(font, "SAVED MARKS  (" + WaypointManager.get().all().size() + "/32)",
@@ -123,8 +126,9 @@ public final class WaypointsScreen extends Screen {
         List<WaypointManager.Waypoint> points = WaypointManager.get().all();
         int listTop = sectionY + 23;
         int rowH = 56;
-        int visibleRows = Math.max(1, Math.min(7, (y + h - 42 - listTop) / rowH));
-        Render2D.pushClip(g, mx, listTop, listW, y + h - 42 - listTop);
+        int listBottom = compact ? y + h - 82 : y + h - 42;
+        int visibleRows = Math.max(1, Math.min(7, (listBottom - listTop) / rowH));
+        Render2D.pushClip(g, mx, listTop, listW, listBottom - listTop);
         for (int i = scroll; i < points.size() && i < scroll + visibleRows; i++) {
             var point = points.get(i);
             int py = listTop + (i - scroll) * rowH;
@@ -140,102 +144,136 @@ public final class WaypointsScreen extends Screen {
         }
         Render2D.popClip(g);
 
-        int dx = mx + listW + 14, dy = sectionY;
-        int dh = h - (dy - y) - 43;
-        Render2D.roundedRect(g, dx, dy, detailsW, dh, 10, 0xFF171D25);
-        Render2D.outline(g, dx, dy, detailsW, dh, 10, 1, 0xFF2D3641);
-        g.drawString(font, "MARK DETAILS", dx + 14, dy + 16, 0xFF7D8998, false);
-        WaypointManager.Waypoint point = points.stream()
-                .filter(p -> p.name().equals(selected)).findFirst().orElse(null);
-        if (point == null) {
-            g.drawString(font, "Select a saved mark", dx + 14, dy + 45, 0xFFADB6C2, false);
-            g.drawString(font, "to inspect its details.", dx + 14, dy + 61, 0xFF778392, false);
+        if (compact) {
+            int actionY = y + h - 68;
+            int gap = 8;
+            int buttonW = Math.max(50, (mw - gap) / 2);
+            button(g, mx, actionY, buttonW, 32, "DELETE MARK", false);
+            boolean hudOn = ModuleManager.get().get("waypoints") != null
+                    && ModuleManager.get().get("waypoints").enabled();
+            button(g, mx + buttonW + gap, actionY, buttonW, 32,
+                    hudOn ? "HUD: ON" : "HUD: OFF", hudOn);
         } else {
-            g.drawString(font, point.name(), dx + 14, dy + 43, 0xFFF0F2F6, false);
-            g.drawString(font, "X  " + point.x() + "   Y  " + point.y() + "   Z  " + point.z(),
-                    dx + 14, dy + 65, 0xFFB8C1CC, false);
-            g.drawString(font, point.dimension().replace("minecraft:", ""),
-                    dx + 14, dy + 84, 0xFF7D8998, false);
-            Minecraft client = Minecraft.getInstance();
-            if (client.player != null && client.level != null
-                    && point.dimension().equals(client.level.dimension().toString())) {
-                double distance = Math.sqrt(Math.pow(point.x() + 0.5 - client.player.getX(), 2)
-                        + Math.pow(point.y() - client.player.getY(), 2)
-                        + Math.pow(point.z() + 0.5 - client.player.getZ(), 2));
-                g.drawString(font, String.format(Locale.ROOT, "%.1f blocks away", distance),
-                        dx + 14, dy + 107, accent, false);
-            }
-        }
-
-        int actionY = dy + 140;
-        button(g, dx + 14, actionY, detailsW - 28, 34, "DELETE MARK", false);
-        boolean hudOn = ModuleManager.get().get("waypoints") != null
-                && ModuleManager.get().get("waypoints").enabled();
-        button(g, dx + 14, actionY + 43, detailsW - 28, 34,
-                hudOn ? "WAYPOINT HUD: ON" : "WAYPOINT HUD: OFF", hudOn);
-        g.drawString(font, "Marks are stored locally on this client.", dx + 14,
-                dy + dh - 24, 0xFF687484, false);
-
-        Render2D.rect(g, mx, y + h - 27, mw, 1, 0xFF2A303A);
-        g.drawString(font, "BURNVISUALS  /  MARKS", mx, y + h - 17, 0xFF697483, false);
-        g.drawString(font, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
-        super.render(g, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
-        int x = left(), y = top(), sw = sidebarWidth();
-        int gap = Math.min(sw > 130 ? 49 : 43, Math.max(34, (panelHeight() - 250) / 4));
-        for (int i = 0; i < NAV.length; i++) {
-            int rowY = y + 108 + i * gap;
-            if (Render2D.hovered(event.x(), event.y(), x + 10, rowY, sw - 20, 37)) {
-                minecraft.setScreen(NAV[i] == Category.CONFIGS ? new ConfigScreen() : new ClickGuiScreen(NAV[i]));
-                return true;
-            }
-        }
-
-        int mx = mainX(), mw = mainW(), formY = y + 91;
-        int detailsW = Math.max(160, Math.min(230, mw / 3));
-        int listW = mw - detailsW - 14;
-        if (Render2D.hovered(event.x(), event.y(), mx, formY, Math.max(80, listW - 150), 40)) return true;
-        if (Render2D.hovered(event.x(), event.y(), mx + listW - 140, formY, 140, 40)) {
-            Minecraft client = Minecraft.getInstance();
-            var player = client.player;
-            var level = client.level;
-            if (player != null && level != null && WaypointManager.get().add(input,
-                    player.getBlockX(), player.getBlockY(), player.getBlockZ(), level.dimension().toString())) {
+            if (compact) {
+            int actionY = y + panelHeight() - 68;
+            int gap = 8;
+            int buttonW = Math.max(50, (mw - gap) / 2);
+            if (selected != null && Render2D.hovered(event.x(), event.y(), mx, actionY, buttonW, 32)) {
+                WaypointManager.get().remove(selected);
                 ConfigManager.get().saveActive();
-                selected = input.trim();
-                input = "Waypoint " + (WaypointManager.get().all().size() + 1);
-            }
-            return true;
-        }
-
-        int sectionY = y + 150, listTop = sectionY + 23, rowH = 56;
-        List<WaypointManager.Waypoint> points = WaypointManager.get().all();
-        int visibleRows = Math.max(1, Math.min(7, (y + panelHeight() - 42 - listTop) / rowH));
-        for (int i = scroll; i < points.size() && i < scroll + visibleRows; i++) {
-            int py = listTop + (i - scroll) * rowH;
-            if (Render2D.hovered(event.x(), event.y(), mx, py, listW, 48)) {
-                selected = points.get(i).name();
-                input = selected;
+                selected = null;
                 return true;
             }
+            if (Render2D.hovered(event.x(), event.y(), mx + buttonW + gap, actionY, buttonW, 32)) {
+                var module = ModuleManager.get().get("waypoints");
+                if (module != null) module.toggle();
+                ConfigManager.get().saveActive();
+                return true;
+            }
+        } else {
+            int dx = mx + listW + 14, dy = sectionY;
+                int dh = h - (dy - y) - 43;
+                Render2D.roundedRect(g, dx, dy, detailsW, dh, 10, 0xFF171D25);
+                Render2D.outline(g, dx, dy, detailsW, dh, 10, 1, 0xFF2D3641);
+                g.drawString(font, "MARK DETAILS", dx + 14, dy + 16, 0xFF7D8998, false);
+                WaypointManager.Waypoint point = points.stream()
+                        .filter(p -> p.name().equals(selected)).findFirst().orElse(null);
+                if (point == null) {
+                    g.drawString(font, "Select a saved mark", dx + 14, dy + 45, 0xFFADB6C2, false);
+                    g.drawString(font, "to inspect its details.", dx + 14, dy + 61, 0xFF778392, false);
+                } else {
+                    g.drawString(font, point.name(), dx + 14, dy + 43, 0xFFF0F2F6, false);
+                    g.drawString(font, "X  " + point.x() + "   Y  " + point.y() + "   Z  " + point.z(),
+                            dx + 14, dy + 65, 0xFFB8C1CC, false);
+                    g.drawString(font, point.dimension().replace("minecraft:", ""),
+                            dx + 14, dy + 84, 0xFF7D8998, false);
+                    Minecraft client = Minecraft.getInstance();
+                    if (client.player != null && client.level != null
+                            && point.dimension().equals(client.level.dimension().toString())) {
+                        double distance = Math.sqrt(Math.pow(point.x() + 0.5 - client.player.getX(), 2)
+                                + Math.pow(point.y() - client.player.getY(), 2)
+                                + Math.pow(point.z() + 0.5 - client.player.getZ(), 2));
+                        g.drawString(font, String.format(Locale.ROOT, "%.1f blocks away", distance),
+                                dx + 14, dy + 107, accent, false);
+                    }
+                }
+        
+                int actionY = dy + 140;
+                button(g, dx + 14, actionY, detailsW - 28, 34, "DELETE MARK", false);
+                boolean hudOn = ModuleManager.get().get("waypoints") != null
+                        && ModuleManager.get().get("waypoints").enabled();
+                button(g, dx + 14, actionY + 43, detailsW - 28, 34,
+                        hudOn ? "WAYPOINT HUD: ON" : "WAYPOINT HUD: OFF", hudOn);
+                g.drawString(font, "Marks are stored locally on this client.", dx + 14,
+                        dy + dh - 24, 0xFF687484, false);
+            }
+    
+            Render2D.rect(g, mx, y + h - 27, mw, 1, 0xFF2A303A);
+            g.drawString(font, "BURNVISUALS  /  MARKS", mx, y + h - 17, 0xFF697483, false);
+            g.drawString(font, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
+            super.render(g, mouseX, mouseY, partialTick);
         }
-
-        int dx = mx + listW + 14, dy = sectionY;
-        if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 140, detailsW - 28, 34)) {
-            WaypointManager.get().remove(selected);
-            ConfigManager.get().saveActive();
-            selected = null;
-            return true;
-        }
-        if (Render2D.hovered(event.x(), event.y(), dx + 14, dy + 183, detailsW - 28, 34)) {
-            var module = ModuleManager.get().get("waypoints");
-            if (module != null) module.toggle();
-            ConfigManager.get().saveActive();
-            return true;
+    
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+            int x = left(), y = top(), sw = sidebarWidth();
+            int gap = Math.min(sw > 130 ? 49 : 43, Math.max(34, (panelHeight() - 250) / 4));
+            for (int i = 0; i < NAV.length; i++) {
+                int rowY = y + 108 + i * gap;
+                if (Render2D.hovered(event.x(), event.y(), x + 10, rowY, sw - 20, 37)) {
+                    minecraft.setScreen(NAV[i] == Category.CONFIGS ? new ConfigScreen() : new ClickGuiScreen(NAV[i]));
+                    return true;
+                }
+            }
+    
+            int mx = mainX(), mw = mainW(), formY = y + 91;
+            boolean compact = mw < 500;
+            int detailsW = compact ? 0 : Math.max(190, Math.min(250, mw / 3));
+            int listW = compact ? mw : mw - detailsW - 14;
+            int inputW = compact ? Math.max(50, listW - 140) : Math.max(80, listW - 150);
+            int saveW = compact ? listW - inputW - 6 : 140;
+            if (Render2D.hovered(event.x(), event.y(), mx, formY, inputW, 40)) return true;
+            if (Render2D.hovered(event.x(), event.y(), mx + inputW + 6, formY, saveW, 40)) {
+                Minecraft client = Minecraft.getInstance();
+                var player = client.player;
+                var level = client.level;
+                if (player != null && level != null && WaypointManager.get().add(input,
+                        player.getBlockX(), player.getBlockY(), player.getBlockZ(), level.dimension().toString())) {
+                    ConfigManager.get().saveActive();
+                    selected = input.trim();
+                    input = "Waypoint " + (WaypointManager.get().all().size() + 1);
+                }
+                return true;
+            }
+    
+            int sectionY = y + 150, listTop = sectionY + 23, rowH = 56;
+            List<WaypointManager.Waypoint> points = WaypointManager.get().all();
+            int listBottom = compact ? y + panelHeight() - 82 : y + panelHeight() - 42;
+            int visibleRows = Math.max(1, Math.min(7, (listBottom - listTop) / rowH));
+            for (int i = scroll; i < points.size() && i < scroll + visibleRows; i++) {
+                int py = listTop + (i - scroll) * rowH;
+                if (Render2D.hovered(event.x(), event.y(), mx, py, listW, 48)) {
+                    selected = points.get(i).name();
+                    input = selected;
+                    return true;
+                }
+            }
+    
+            int dx = mx + listW + 14, dy = sectionY;
+            if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 140, detailsW - 28, 34)) {
+                WaypointManager.get().remove(selected);
+                ConfigManager.get().saveActive();
+                selected = null;
+                return true;
+            }
+            if (Render2D.hovered(event.x(), event.y(), dx + 14, dy + 183, detailsW - 28, 34)) {
+                var module = ModuleManager.get().get("waypoints");
+                if (module != null) module.toggle();
+                ConfigManager.get().saveActive();
+                return true;
+            }
+    
         }
         return super.mouseClicked(event, doubleClick);
     }

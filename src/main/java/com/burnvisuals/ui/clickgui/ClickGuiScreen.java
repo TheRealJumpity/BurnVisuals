@@ -125,7 +125,7 @@ public final class ClickGuiScreen extends Screen {
         Render2D.rect(g, x + 15, y + 72, sw - 30, 1, 0xFF2B313A);
         g.drawString(font, "LIBRARY", x + 19, y + 88, 0xFF737D8B, false);
 
-        int gap = sw > 130 ? 47 : 42;
+        int gap = Math.min(sw > 130 ? 47 : 42, Math.max(30, (ph - 240) / 5));
         for (int i = 0; i < NAV.length; i++) {
             Category item = NAV[i];
             int rowY = y + 108 + i * gap;
@@ -306,7 +306,7 @@ public final class ClickGuiScreen extends Screen {
             }
         }
 
-        int navGap = sw > 130 ? 47 : 42;
+        int navGap = Math.min(sw > 130 ? 47 : 42, Math.max(30, (ph - 240) / 5));
         for (int i = 0; i < NAV.length; i++) {
             int rowY = y + 108 + i * navGap;
             if (Render2D.hovered(mx, my, x + 10, rowY, sw - 20, 37)) {
@@ -388,10 +388,6 @@ public final class ClickGuiScreen extends Screen {
             search = search.substring(0, search.length() - 1);
             scroll = 0;
             refresh();
-            return true;
-        }
-        if (key == GLFW.GLFW_KEY_F && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) {
-            searchFocused = true;
             return true;
         }
         return super.keyPressed(event);

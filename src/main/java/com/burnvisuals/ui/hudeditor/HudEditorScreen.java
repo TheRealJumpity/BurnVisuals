@@ -32,6 +32,10 @@ public final class HudEditorScreen extends Screen {
         g.fill(0, 0, width, height, 0x99000000);
         g.drawString(font, "HUD EDITOR", 14, 14, 0xFFF2F4F8, false);
         g.drawString(font, "Drag any widget to reposition it. ESC closes and saves.", 14, 30, 0xFF9AA6B7, false);
+        int resetX = width - 126;
+        Render2D.roundedRect(g, resetX, 10, 112, 24, 6, 0xFF263341);
+        Render2D.outline(g, resetX, 10, 112, 24, 6, 1, 0xFF55D6C2);
+        g.drawString(font, "RESET LAYOUT", resetX + 12, 18, 0xFFF4F6FA, false);
 
         for (int i = 0; i < IDS.length; i++) {
             var pos = HudLayoutManager.get().position(IDS[i]);
@@ -46,6 +50,13 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
+            int resetX = width - 126;
+            if (Render2D.hovered(event.x(), event.y(), resetX, 10, 112, 24)) {
+                draggingId = null;
+                HudLayoutManager.get().resetPositions();
+                ConfigManager.get().saveActive();
+                return true;
+            }
             for (int i = 0; i < IDS.length; i++) {
                 var pos = HudLayoutManager.get().position(IDS[i]);
                 int py = drawY(IDS[i]);

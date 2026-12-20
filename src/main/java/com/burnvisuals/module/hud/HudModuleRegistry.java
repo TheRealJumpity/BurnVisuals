@@ -84,9 +84,14 @@ public final class HudModuleRegistry {
             String label = watermark.label();
             var pos = HudLayoutManager.get().position("watermark");
             int width = client.font.width(label) + 16;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            Render2D.rect(graphics, pos.x(), pos.y() + 3, 2, 14, accent);
-            graphics.drawString(client.font, label, pos.x() + 8, pos.y() + 6, text, false);
+            if (watermark.background()) {
+                Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            }
+            int textX = pos.x() + 8;
+            if (watermark.accentBar()) {
+                Render2D.rect(graphics, pos.x(), pos.y() + 3, 2, 14, accent);
+            }
+            graphics.drawString(client.font, label, textX, pos.y() + 6, text, false);
         }
 
         if (ModuleManager.get().get("fps") instanceof FpsModule fps && fps.enabled()) {

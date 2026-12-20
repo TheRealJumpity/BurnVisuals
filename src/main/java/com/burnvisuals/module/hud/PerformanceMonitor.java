@@ -1,8 +1,5 @@
 package com.burnvisuals.module.hud;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /** Rolling client frame-rate samples and derived performance statistics. */
 public final class PerformanceMonitor {
     private static final int CAPACITY = 48;
@@ -22,11 +19,13 @@ public final class PerformanceMonitor {
         if (size < CAPACITY) size++;
     }
 
-    public List<Integer> samples() {
-        List<Integer> ordered = new ArrayList<>(size);
+    public int sampleCount() { return size; }
+
+    /** Returns a sample in chronological order without allocating a collection. */
+    public int sampleAt(int chronologicalIndex) {
+        if (chronologicalIndex < 0 || chronologicalIndex >= size) return 0;
         int first = (nextIndex - size + CAPACITY) % CAPACITY;
-        for (int i = 0; i < size; i++) ordered.add(samples[(first + i) % CAPACITY]);
-        return ordered;
+        return samples[(first + chronologicalIndex) % CAPACITY];
     }
 
     public int averageFps() {

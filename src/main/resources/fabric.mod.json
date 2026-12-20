@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "burnvisuals",
+  "version": "${version}",
+  "name": "BurnVisuals",
+  "description": "High-FPS visual & HUD enhancement client mod with a bilingual (EN/RU) ClickGUI, themeable HUD, FreeLook and ReallyWorld quality-of-life utilities.",
+  "authors": [
+    "TheRealJumpity"
+  ],
+  "contact": {
+    "homepage": "https://github.com/TheRealJumpity/BurnVisuals",
+    "sources": "https://github.com/TheRealJumpity/BurnVisuals",
+    "issues": "https://github.com/TheRealJumpity/BurnVisuals/issues"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/burnvisuals/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.burnvisuals.BurnVisualsMod"
+    ]
+  },
+  "mixins": [
+    "burnvisuals.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

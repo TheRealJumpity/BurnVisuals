@@ -2,7 +2,9 @@ package com.burnvisuals.ui.clickgui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import com.burnvisuals.core.config.ConfigManager;
 import com.burnvisuals.core.lang.LanguageManager;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.Category;
@@ -19,19 +21,37 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Main BurnVisuals interface. All module state changes are local client settings. */
+/**
+ * BurnVisuals ClickGUI. A compact, charcoal-and-ember interface with a
+ * category rail, searchable module grid and inline module controls.
+ */
 public final class ClickGuiScreen extends Screen {
-    private static final int PANEL_W = 650;
-    private static final int PANEL_H = 410;
+    private static final int PANEL_W = 700;
+    private static final int PANEL_H = 420;
+    private static final int SIDEBAR_W = 142;
+    private static final int CARD_H = 58;
+    private static final int CARD_GAP = 10;
+
     private Category category = Category.HUD;
     private String search = "";
     private final List<Module> visible = new ArrayList<>();
     private int scroll;
+    private boolean searchFocused;
     private int lastLanguageVersion = -1;
 
     public ClickGuiScreen() {
         super(Component.literal("BurnVisuals"));
     }
+
+    private int left() { return (width - PANEL_W) / 2; }
+    private int top() { return (height - PANEL_H) / 2; }
+    private int contentX() { return left() + SIDEBAR_W + 22; }
+    private int contentW() { return PANEL_W - SIDEBAR_W - 42; }
+    private int contentTop() { return top() + 112; }
+    private int contentBottom() { return top() + PANEL_H - 18; }
+    private int contentHeight() { return contentBottom() - contentTop(); }
+    private int columns() { return contentW() >= 440 ? 2 : 1; }
+    private int cardW() { return (contentW() - (columns() - 1) * CARD_GAP) / columns(); }
 
     @Override
     protected void init() {
@@ -41,125 +61,214 @@ public final class ClickGuiScreen extends Screen {
 
     private void refresh() {
         visible.clear();
-        String needle = search.toLowerCase(java.util.Locale.ROOT);
+        String needle = search.toLowerCase(Locale.ROOT).trim();
         for (Module module : ModuleManager.get().all()) {
             if (module.category() != category) continue;
             if (needle.isEmpty() || module.id().contains(needle)
-                    || module.displayName().toLowerCase(java.util.Locale.ROOT).contains(needle)
-                    || module.description().toLowerCase(java.util.Locale.ROOT).contains(needle)) {
+                    || module.displayName().toLowerCase(Locale.ROOT).contains(needle)
+                    || module.description().toLowerCase(Locale.ROOT).contains(needle)) {
                 visible.add(module);
             }
         }
         lastLanguageVersion = LanguageManager.get().version();
+        clampScroll();
+    }
+
+    private int contentRows() {
+        return (visible.size() + columns() - 1) / columns();
+    }
+
+    private int maxScroll() {
+        int total = contentRows() * (CARD_H + CARD_GAP) - CARD_GAP;
+        return Math.max(0, total - contentHeight());
+    }
+
+    private void clampScroll() {
+        scroll = Math.max(0, Math.min(scroll, maxScroll()));
+    }
+
+    private String fitted(String value, int maxWidth) {
+        if (font.width(value) <= maxWidth) return value;
+        String result = value;
+        while (!result.isEmpty() && font.width(result + "...") > maxWidth) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result.isEmpty() ? "" : result + "...";
+    }
+
+    private void drawSwitch(GuiGraphics g, int x, int y, boolean enabled) {
+        int track = enabled ? ThemeManager.get().accent1() : 0xFF343943;
+        Render2D.roundedRect(g, x, y, 34, 19, 10, track);
+        Render2D.circle(g, enabled ? x + 24 : x + 10, y + 9.5f, 6, 0xFFF5F5F5);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        int x = (width - PANEL_W) / 2;
-        int y = (height - PANEL_H) / 2;
-        g.fill(0, 0, width, height, 0x99000000);
-        Render2D.shadow(g, x, y, PANEL_W, PANEL_H, 14, 1.0f);
-        Render2D.roundedRect(g, x, y, PANEL_W, PANEL_H, 14, 0xF012151D);
-        Render2D.roundedRect(g, x, y, 184, PANEL_H, 14, 0xFF171C27);
-        Render2D.rect(g, x + 172, y + 12, 12, PANEL_H - 24, 0xFF171C27);
-        Render2D.roundedRect(g, x + 18, y + 18, 34, 34, 10, ThemeManager.get().accent1());
-        g.drawString(font, "B", x + 30, y + 27, 0xFF10131A, false);
-        g.drawString(font, "BurnVisuals", x + 62, y + 21, 0xFFF4F6FA, false);
-        g.drawString(font, "CLIENT SETTINGS", x + 62, y + 36, 0xFF8994A6, false);
-        Render2D.roundedRect(g, x + 12, y + PANEL_H - 48, 158, 30, 8, 0xFF263243);
-        g.drawString(font, "Edit HUD", x + 24, y + PANEL_H - 38, 0xFFBFEFE7, false);
+        int x = left(), y = top();
+        int accent = ThemeManager.get().accent1();
+        g.fill(0, 0, width, height, 0xB8000000);
 
-        int navY = y + 78;
+        Render2D.shadow(g, x, y, PANEL_W, PANEL_H, 13, 1.0f);
+        Render2D.roundedRect(g, x, y, PANEL_W, PANEL_H, 13, 0xF00F1116);
+        Render2D.roundedRect(g, x, y, SIDEBAR_W, PANEL_H, 13, 0xFF14171D);
+        Render2D.rect(g, x + SIDEBAR_W - 12, y + 12, 12, PANEL_H - 24, 0xFF14171D);
+        Render2D.rect(g, x + SIDEBAR_W, y + 18, 1, PANEL_H - 36, 0xFF282C34);
+
+        // Brand block
+        Render2D.roundedRect(g, x + 17, y + 18, 32, 32, 9, accent);
+        g.drawString(font, "B", x + 28, y + 29, 0xFF17191E, false);
+        g.drawString(font, "BurnVisuals", x + 58, y + 21, 0xFFF4F5F7, false);
+        g.drawString(font, "CLIENT", x + 58, y + 36, 0xFF858B96, false);
+
+        // Category rail
+        g.drawString(font, "WORKSPACE", x + 18, y + 72, 0xFF6F7783, false);
+        int navY = y + 91;
         for (Category item : Category.values()) {
             if (item == Category.THEME || item == Category.CONFIGS) continue;
+            int rowY = navY + visibleCategoryIndex(item) * 39;
             boolean selected = item == category;
-            int rowY = navY + item.ordinal() * 38;
-            if (selected) Render2D.roundedRect(g, x + 12, rowY, 158, 30, 8, 0xFF293345);
-            g.drawString(font, LanguageManager.get().tr(item.translationKey()),
-                    x + 24, rowY + 10, selected ? ThemeManager.get().accent1() : 0xFFB8C0CD, false);
+            if (selected) {
+                Render2D.roundedRect(g, x + 11, rowY, SIDEBAR_W - 22, 31, 7, 0xFF3A281F);
+                Render2D.roundedRect(g, x + 11, rowY + 7, 3, 17, 2, accent);
+            }
+            String label = LanguageManager.get().tr(item.translationKey());
+            g.drawString(font, label, x + 25, rowY + 11,
+                    selected ? 0xFFFFB27D : 0xFFB6BBC4, false);
         }
 
-        int contentX = x + 204;
-        g.drawString(font, LanguageManager.get().tr(category.translationKey()), contentX, y + 25, 0xFFF4F6FA, false);
-        g.drawString(font, "Right Shift  •  ESC to close", x + PANEL_W - 190, y + 27, 0xFF778397, false);
-        Render2D.roundedRect(g, contentX, y + 52, PANEL_W - 228, 30, 7, 0xFF202735);
-        g.drawString(font, search.isEmpty() ? "Search modules..." : search, contentX + 10, y + 62, 0xFFAEB8C8, false);
-        g.drawString(font, "EN | RU", x + PANEL_W - 70, y + 62, 0xFFB8C0CD, false);
+        // Bottom action
+        int editY = y + PANEL_H - 54;
+        Render2D.roundedRect(g, x + 12, editY, SIDEBAR_W - 24, 35, 7, 0xFF252A33);
+        g.drawString(font, "HUD EDITOR", x + 25, editY + 13, 0xFFD9DDE4, false);
+        g.drawString(font, "Drag HUD elements", x + 18, editY - 17, 0xFF747C88, false);
+
+        // Main header and search
+        int cx = contentX();
+        g.drawString(font, LanguageManager.get().tr(category.translationKey()), cx, y + 21, 0xFFF4F5F7, false);
+        g.drawString(font, visible.size() + " MODULES", cx, y + 39, 0xFF7F8793, false);
+
+        int searchX = cx, searchY = y + 62, searchW = contentW() - 76;
+        Render2D.roundedRect(g, searchX, searchY, searchW, 30, 7,
+                searchFocused ? 0xFF292D36 : 0xFF20242C);
+        Render2D.outline(g, searchX, searchY, searchW, 30, 7, 1,
+                searchFocused ? accent : 0xFF303640);
+        g.drawString(font, search.isEmpty() ? "Search modules..." : fitted(search, searchW - 22),
+                searchX + 11, searchY + 11, search.isEmpty() ? 0xFF747D89 : 0xFFE5E8ED, false);
+
+        int langX = x + PANEL_W - 83;
+        Render2D.roundedRect(g, langX, searchY, 66, 30, 7, 0xFF20242C);
+        g.drawString(font, LanguageManager.get().current().name(), langX + 13, searchY + 11,
+                0xFFE0E3E8, false);
 
         if (lastLanguageVersion != LanguageManager.get().version()) refresh();
-        Render2D.pushClip(g, contentX, y + 94, PANEL_W - 226, PANEL_H - 112);
+
+        // Module grid
+        Render2D.pushClip(g, cx, contentTop(), contentW(), contentHeight());
         if (visible.isEmpty()) {
-            String empty = ModuleManager.get().all().isEmpty()
-                    ? "Feature modules are being added."
-                    : "No modules match this search.";
-            g.drawString(font, empty, contentX + 4, y + 110, 0xFF7F8A9B, false);
+            g.drawString(font, search.isEmpty() ? "No modules in this category yet."
+                    : "No modules match this search.", cx + 4, contentTop() + 12, 0xFF7D8591, false);
         } else {
-            int rowY = y + 98 - scroll;
-            for (Module module : visible) {
-                if (rowY > y + PANEL_H - 12 || rowY + 48 < y + 94) {
-                    rowY += 56;
-                    continue;
+            int cardWidth = cardW();
+            for (int i = 0; i < visible.size(); i++) {
+                Module module = visible.get(i);
+                int col = i % columns();
+                int row = i / columns();
+                int cardX = cx + col * (cardWidth + CARD_GAP);
+                int cardY = contentTop() + row * (CARD_H + CARD_GAP) - scroll;
+                if (cardY + CARD_H < contentTop() || cardY > contentBottom()) continue;
+
+                boolean hovered = Render2D.hovered(mouseX, mouseY, cardX, cardY, cardWidth, CARD_H);
+                Render2D.roundedRect(g, cardX, cardY, cardWidth, CARD_H, 8,
+                        hovered ? 0xFF20252E : 0xFF1B1F26);
+                Render2D.outline(g, cardX, cardY, cardWidth, CARD_H, 8, 1,
+                        hovered ? 0xFF414854 : 0xFF292E37);
+
+                if (module.enabled()) {
+                    Render2D.roundedRect(g, cardX + 10, cardY + 11, 3, 36, 2, accent);
                 }
-                Render2D.roundedRect(g, contentX, rowY, PANEL_W - 226, 48, 8, 0xFF1C2330);
-                g.drawString(font, module.displayName(), contentX + 12, rowY + 8, 0xFFE9EDF4, false);
-                g.drawString(font, module.description(), contentX + 12, rowY + 25, 0xFF8995A7, false);
-                g.drawString(font, module.settings().isEmpty() ? "KEY" : "SET",
-                        x + PANEL_W - 118, rowY + 18, 0xFF8995A7, false);
-                int sx = x + PANEL_W - 74;
-                Render2D.roundedRect(g, sx, rowY + 13, 34, 20, 10,
-                        module.enabled() ? ThemeManager.get().accent1() : 0xFF3A4352);
-                Render2D.circle(g, module.enabled() ? sx + 24 : sx + 10, rowY + 23, 7, 0xFFF5F7FA);
-                rowY += 56;
+                int textX = cardX + 20;
+                g.drawString(font, fitted(module.displayName(), cardWidth - 92),
+                        textX, cardY + 12, 0xFFF0F2F5, false);
+                g.drawString(font, fitted(module.description(), cardWidth - 34),
+                        textX, cardY + 31, 0xFF858D99, false);
+
+                int switchX = cardX + cardWidth - 47;
+                drawSwitch(g, switchX, cardY + 10, module.enabled());
+                if (!module.settings().isEmpty()) {
+                    g.drawString(font, "SET", switchX + 5, cardY + 39, 0xFF929AA6, false);
+                }
             }
         }
         Render2D.popClip(g);
+
+        g.drawString(font, "RIGHT SHIFT  /  ESC", x + PANEL_W - 142, y + PANEL_H - 17,
+                0xFF68717D, false);
         super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private int visibleCategoryIndex(Category target) {
+        int index = 0;
+        for (Category item : Category.values()) {
+            if (item == Category.THEME || item == Category.CONFIGS) continue;
+            if (item == target) return index;
+            index++;
+        }
+        return index;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        int x = (width - PANEL_W) / 2;
-        int y = (height - PANEL_H) / 2;
-        if (button == 0) {
-            if (Render2D.hovered(mouseX, mouseY, x + 12, y + PANEL_H - 48, 158, 30)) {
-                minecraft.setScreen(new HudEditorScreen());
-                return true;
-            }
-            int navY = y + 78;
-            for (Category item : Category.values()) {
-                if (item == Category.THEME || item == Category.CONFIGS) continue;
-                int rowY = navY + item.ordinal() * 38;
-                if (Render2D.hovered(mouseX, mouseY, x + 12, rowY, 158, 30)) {
-                    category = item;
-                    scroll = 0;
-                    refresh();
-                    return true;
-                }
-            }
-            if (Render2D.hovered(mouseX, mouseY, x + PANEL_W - 82, y + 52, 68, 30)) {
-                LanguageManager.get().toggle();
+        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+        double mx = event.x(), my = event.y();
+        int x = left(), y = top();
+        int editY = y + PANEL_H - 54;
+
+        if (Render2D.hovered(mx, my, x + 12, editY, SIDEBAR_W - 24, 35)) {
+            minecraft.setScreen(new HudEditorScreen());
+            return true;
+        }
+
+        int navY = y + 91;
+        for (Category item : Category.values()) {
+            if (item == Category.THEME || item == Category.CONFIGS) continue;
+            int rowY = navY + visibleCategoryIndex(item) * 39;
+            if (Render2D.hovered(mx, my, x + 11, rowY, SIDEBAR_W - 22, 31)) {
+                category = item;
+                scroll = 0;
+                searchFocused = false;
                 refresh();
                 return true;
             }
-            int contentX = x + 204;
-            if (Render2D.hovered(mouseX, mouseY, contentX, y + 52, PANEL_W - 228, 30)) {
-                search = "";
-                return true;
-            }
-            int rowY = y + 98 - scroll;
-            for (Module module : visible) {
-                if (Render2D.hovered(mouseX, mouseY, contentX, rowY, PANEL_W - 226, 48)) {
-                    if (mouseX >= x + PANEL_W - 132) {
-                        minecraft.setScreen(new ModuleSettingsScreen(module));
-                    } else {
-                        module.toggle();
-                    }
-                    return true;
+        }
+
+        int cx = contentX(), searchY = y + 62;
+        int searchW = contentW() - 76;
+        if (Render2D.hovered(mx, my, cx, searchY, searchW, 30)) {
+            searchFocused = true;
+            return true;
+        }
+        if (Render2D.hovered(mx, my, x + PANEL_W - 83, searchY, 66, 30)) {
+            LanguageManager.get().toggle();
+            refresh();
+            return true;
+        }
+
+        searchFocused = false;
+        int cardWidth = cardW();
+        for (int i = 0; i < visible.size(); i++) {
+            Module module = visible.get(i);
+            int col = i % columns();
+            int row = i / columns();
+            int cardX = cx + col * (cardWidth + CARD_GAP);
+            int cardY = contentTop() + row * (CARD_H + CARD_GAP) - scroll;
+            if (Render2D.hovered(mx, my, cardX, cardY, cardWidth, CARD_H)) {
+                if (!module.settings().isEmpty() && mx >= cardX + cardWidth - 60) {
+                    minecraft.setScreen(new ModuleSettingsScreen(module));
+                } else {
+                    module.toggle();
+                    ConfigManager.get().saveActive();
                 }
-                rowY += 56;
+                return true;
             }
         }
         return super.mouseClicked(event, doubleClick);
@@ -167,15 +276,18 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
-        scroll = Math.max(0, Math.min(Math.max(0, visible.size() * 56 - (PANEL_H - 120)),
-                scroll - (int) (deltaY * 28)));
-        return true;
+        if (mouseX >= contentX() && mouseX <= contentX() + contentW()
+                && mouseY >= contentTop() && mouseY <= contentBottom()) {
+            scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) (deltaY * 32)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
         int codePoint = event.codepoint();
-        if (event.isAllowedChatCharacter() && search.length() < 48) {
+        if (searchFocused && event.isAllowedChatCharacter() && search.length() < 48) {
             search += new String(Character.toChars(codePoint));
             scroll = 0;
             refresh();
@@ -188,10 +300,14 @@ public final class ClickGuiScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (searchFocused) {
+                searchFocused = false;
+                return true;
+            }
             onClose();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
+        if (searchFocused && keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
             search = search.substring(0, search.length() - 1);
             scroll = 0;
             refresh();

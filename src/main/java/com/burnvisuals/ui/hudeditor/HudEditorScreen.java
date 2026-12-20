@@ -1,6 +1,7 @@
 package com.burnvisuals.ui.hudeditor;
 
 import com.burnvisuals.core.config.HudLayoutManager;
+import com.burnvisuals.core.config.ConfigManager;
 import com.burnvisuals.render.Render2D;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -76,6 +77,9 @@ public final class HudEditorScreen extends Screen {
         return super.mouseReleased(event);
     }
 
-    @Override public void onClose() { minecraft.setScreen(null); }
+    @Override public void onClose() {
+        ConfigManager.get().saveActive();
+        minecraft.setScreen(null);
+    }
     @Override public boolean isPauseScreen() { return false; }
 }

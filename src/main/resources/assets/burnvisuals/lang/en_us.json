@@ -82,5 +82,8 @@
   "module.jump_circles.desc": "Draws expanding depth-tested rings when you jump.",
   "setting.jump_circle_radius": "Ring radius",
   "setting.jump_circle_duration": "Fade duration",
-  "setting.jump_circle_color": "Ring colour"
+  "setting.jump_circle_color": "Ring colour",
+  "module.zoom.name": "Zoom",
+  "module.zoom.desc": "Temporarily narrows your field of view. Default key: C.",
+  "setting.zoom_fov": "Zoom field of view"
 }

@@ -10,30 +10,50 @@ import com.burnvisuals.render.Render2D;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Small focused editor for a module's live settings. */
+/** Focused module settings editor, including an assignable toggle key. */
 public final class ModuleSettingsScreen extends Screen {
     private final Module module;
+    private boolean listeningForKey;
 
     public ModuleSettingsScreen(Module module) {
         super(Component.literal(module.displayName()));
         this.module = module;
     }
 
+    private int panelHeight() {
+        return Math.min(390, 154 + module.settings().size() * 48);
+    }
+
+    private String keyName(int key) {
+        if (key == 0) return "NONE";
+        String name = GLFW.glfwGetKeyName(key, 0);
+        if (name != null) return name.toUpperCase(java.util.Locale.ROOT);
+        return switch (key) {
+            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RIGHT SHIFT";
+            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LEFT SHIFT";
+            case GLFW.GLFW_KEY_SPACE -> "SPACE";
+            case GLFW.GLFW_KEY_LEFT_CONTROL -> "LEFT CTRL";
+            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "RIGHT CTRL";
+            case GLFW.GLFW_KEY_LEFT_ALT -> "LEFT ALT";
+            case GLFW.GLFW_KEY_RIGHT_ALT -> "RIGHT ALT";
+            default -> "KEY " + key;
+        };
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        int w = 420, h = Math.min(330, 112 + module.settings().size() * 48);
+        int w = 420, h = panelHeight();
         int x = (width - w) / 2, y = (height - h) / 2;
         g.fill(0, 0, width, height, 0x99000000);
         Render2D.shadow(g, x, y, w, h, 12, 1.0f);
         Render2D.roundedRect(g, x, y, w, h, 12, 0xF012151D);
         g.drawString(font, module.displayName(), x + 20, y + 18, 0xFFF4F6FA, false);
         g.drawString(font, "ESC  BACK", x + w - 92, y + 19, 0xFF8994A6, false);
-        if (module.settings().isEmpty()) {
-            g.drawString(font, "This module has no editable settings.", x + 20, y + 62, 0xFF8994A6, false);
-        }
+
         int rowY = y + 52;
         for (Setting<?> setting : module.settings()) {
             Render2D.roundedRect(g, x + 14, rowY, w - 28, 40, 7, 0xFF1C2330);
@@ -57,14 +77,28 @@ public final class ModuleSettingsScreen extends Screen {
             }
             rowY += 48;
         }
+
+        int bindY = y + h - 48;
+        Render2D.roundedRect(g, x + 14, bindY, w - 28, 34, 7, listeningForKey ? 0xFF293D4A : 0xFF202735);
+        g.drawString(font, "TOGGLE KEY", x + 26, bindY + 12, 0xFFB8C0CD, false);
+        String bindLabel = listeningForKey ? "PRESS A KEY..." : keyName(module.keyCode()) + "  (CLICK)";
+        g.drawString(font, bindLabel, x + w - 190, bindY + 12,
+                listeningForKey ? ThemeManager.get().accent1() : 0xFFE9EDF4, false);
+        g.drawString(font, "BACKSPACE clears the key", x + 20, y + h - 10, 0xFF778397, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
-        int w = 420, h = Math.min(330, 112 + module.settings().size() * 48);
+        int w = 420, h = panelHeight();
         int x = (width - w) / 2, y = (height - h) / 2;
+        int bindY = y + h - 48;
+        if (Render2D.hovered(event.x(), event.y(), x + 14, bindY, w - 28, 34)) {
+            listeningForKey = true;
+            return true;
+        }
+
         int rowY = y + 52;
         for (Setting<?> setting : module.settings()) {
             if (event.y() >= rowY && event.y() <= rowY + 40) {
@@ -88,7 +122,21 @@ public final class ModuleSettingsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    public boolean keyPressed(KeyEvent event) {
+        if (listeningForKey) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                listeningForKey = false;
+            } else if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
+                module.setKeyCode(0);
+                listeningForKey = false;
+                ConfigManager.get().saveActive();
+            } else if (event.key() != GLFW.GLFW_KEY_UNKNOWN) {
+                module.setKeyCode(event.key());
+                listeningForKey = false;
+                ConfigManager.get().saveActive();
+            }
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             minecraft.setScreen(new ClickGuiScreen());
             return true;

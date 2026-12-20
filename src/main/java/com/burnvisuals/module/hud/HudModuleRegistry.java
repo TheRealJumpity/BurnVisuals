@@ -111,12 +111,11 @@ public final class HudModuleRegistry {
                     + "  MAX " + PERFORMANCE.maximumFps(), pos.x() + 6, pos.y() + 17, muted, false);
             graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "FRAME %.1f ms", PERFORMANCE.averageFrameTimeMs()),
                     pos.x() + 6, pos.y() + 31, muted, false);
-            int index = 0;
-            for (int sample : PERFORMANCE.samples()) {
+            for (int index = 0; index < PERFORMANCE.sampleCount(); index++) {
+                int sample = PERFORMANCE.sampleAt(index);
                 int barHeight = Math.max(1, Math.round(Math.min(240, sample) / 240.0f * 11.0f));
                 int barX = pos.x() + 6 + index * 3;
                 Render2D.rect(graphics, barX, pos.y() + 46 - barHeight, 2, barHeight, accent);
-                index++;
             }
         }
 

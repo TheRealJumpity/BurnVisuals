@@ -13,7 +13,7 @@ import com.burnvisuals.core.lang.LanguageManager;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.hud.HudModuleRegistry;
-import com.burnvisuals.ui.clickgui.ClickGuiScreen;
+import com.burnvisuals.ui.clickgui.AnubisWorkspaceScreen;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -71,7 +71,7 @@ public final class BurnVisualsMod implements ClientModInitializer {
             boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().handle(),
                     GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
             if (rightShiftDown && !rightShiftWasDown && client.screen == null) {
-                client.setScreen(new ClickGuiScreen());
+                client.setScreen(new AnubisWorkspaceScreen());
             }
             rightShiftWasDown = rightShiftDown;
         });

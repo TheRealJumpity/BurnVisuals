@@ -5,6 +5,8 @@ import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.visuals.CrosshairDotModule;
 import com.burnvisuals.module.world.WorldTimeModule;
 import com.burnvisuals.module.world.LightLevelModule;
+import com.burnvisuals.module.world.WeatherModule;
+import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.render.Render2D;
 
@@ -30,6 +32,8 @@ public final class HudModuleRegistry {
         modules.register(new CrosshairDotModule());
         modules.register(new WorldTimeModule());
         modules.register(new LightLevelModule());
+        modules.register(new WeatherModule());
+        modules.register(new ChunkModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
@@ -173,6 +177,25 @@ public final class HudModuleRegistry {
             int level = client.level.getMaxLocalRawBrightness(client.player.blockPosition());
             String value = "Light  " + level;
             var pos = HudLayoutManager.get().position("light_level");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("weather") instanceof WeatherModule weather && weather.enabled()) {
+            String state = client.level.isThundering() ? "Thunder" : client.level.isRaining() ? "Rain" : "Clear";
+            String value = "Weather  " + state;
+            var pos = HudLayoutManager.get().position("weather");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("chunk") instanceof ChunkModule chunk && chunk.enabled()) {
+            int chunkX = Math.floorDiv(client.player.getBlockX(), 16);
+            int chunkZ = Math.floorDiv(client.player.getBlockZ(), 16);
+            String value = "Chunk  " + chunkX + ", " + chunkZ;
+            var pos = HudLayoutManager.get().position("chunk");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);

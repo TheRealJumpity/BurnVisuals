@@ -270,9 +270,10 @@ public final class HudModuleRegistry {
             var pos = HudLayoutManager.get().position("cps");
             String value = "LMB " + CpsModule.leftCps() + "   RMB " + CpsModule.rightCps();
             int width = client.font.width(value) + 18;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 22, 6, 0xD9151B26);
-            Render2D.roundedRect(graphics, pos.x() + 6, pos.y() + 7, 3, 8, 1, accent);
-            graphics.drawString(client.font, value, pos.x() + 14, pos.y() + 7, text, false);
+            int drawY = pos.y() < 0 ? client.getWindow().getGuiScaledHeight() + pos.y() : pos.y();
+            Render2D.roundedRect(graphics, pos.x(), drawY, width, 22, 6, 0xD9151B26);
+            Render2D.roundedRect(graphics, pos.x() + 6, drawY + 7, 3, 8, 1, accent);
+            graphics.drawString(client.font, value, pos.x() + 14, drawY + 7, text, false);
         }
 
         if (ModuleManager.get().get("compass") instanceof CompassModule compass && compass.enabled()) {

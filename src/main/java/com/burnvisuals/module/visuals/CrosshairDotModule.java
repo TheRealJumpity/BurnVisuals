@@ -10,6 +10,8 @@ public final class CrosshairDotModule extends Module {
             add(new Setting.NumberValue("crosshair_dot_radius", 1.5, 1.0, 4.0, 0.5));
     private final Setting.ModeValue shape =
             add(new Setting.ModeValue("crosshair_dot_shape", "Circle", "Circle", "Square"));
+    private final Setting.ColorValue color =
+            add(new Setting.ColorValue("crosshair_dot_color", 0xFF00E5FF));
 
     public CrosshairDotModule() {
         super("crosshair_dot", Category.VISUALS, 0);
@@ -21,5 +23,9 @@ public final class CrosshairDotModule extends Module {
 
     public boolean square() {
         return "Square".equals(shape.get());
+    }
+
+    public int color() {
+        return color.get();
     }
 }

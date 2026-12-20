@@ -44,7 +44,7 @@ public final class BurnVisualsMod implements ClientModInitializer {
             events.post(TickEvent.INSTANCE);
             ModuleManager.get().tick();
 
-            boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().getWindow(),
+            boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().handle(),
                     GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
             if (rightShiftDown && !rightShiftWasDown && client.screen == null) {
                 client.setScreen(new ClickGuiScreen());

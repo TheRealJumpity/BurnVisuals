@@ -11,9 +11,9 @@ import net.minecraft.network.chat.Component;
 
 /** Drag the real HUD widgets; positions are persisted by HudLayoutManager. */
 public final class HudEditorScreen extends Screen {
-    private static final String[] IDS = {"watermark", "fps", "coordinates", "direction", "biome", "ping", "speed", "totem_counter", "armor_status", "potion_effects", "held_item", "weather", "chunk", "dimension"};
-    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32", "Facing  NORTH", "Biome  plains", "Ping  42 ms", "Speed  4.20 m/s", "Totems  2", "Armor  100%  85%  62%  91%", "Effects  3 active", "Held Item  Diamond Pickaxe  82%", "Weather  Clear", "Chunk  12, -4", "Dimension  Overworld"};
-    private static final int[] WIDTHS = {150, 90, 170, 130, 130, 110, 150, 120, 200, 140, 220, 130, 130, 180};
+    private static final String[] IDS = {"watermark", "fps", "coordinates", "direction", "biome", "ping", "speed", "totem_counter", "armor_status", "potion_effects", "held_item", "weather", "chunk", "dimension", "nearby_entities"};
+    private static final String[] LABELS = {"BurnVisuals", "144 FPS", "XYZ  120  64  -32", "Facing  NORTH", "Biome  plains", "Ping  42 ms", "Speed  4.20 m/s", "Totems  2", "Armor  100%  85%  62%  91%", "Effects  3 active", "Held Item  Diamond Pickaxe  82%", "Weather  Clear", "Chunk  12, -4", "Dimension  Overworld", "Nearby  5"};
+    private static final int[] WIDTHS = {150, 90, 170, 130, 130, 110, 150, 120, 200, 140, 220, 130, 130, 180, 110};
     private static final int HEIGHT = 24;
 
     private String draggingId;

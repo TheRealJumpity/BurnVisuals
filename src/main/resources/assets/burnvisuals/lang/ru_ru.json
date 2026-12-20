@@ -82,5 +82,8 @@
   "module.jump_circles.desc": "Рисует расширяющиеся кольца при прыжке с проверкой глубины.",
   "setting.jump_circle_radius": "Радиус кольца",
   "setting.jump_circle_duration": "Время затухания",
-  "setting.jump_circle_color": "Цвет кольца"
+  "setting.jump_circle_color": "Цвет кольца",
+  "module.zoom.name": "Приближение",
+  "module.zoom.desc": "Временно сужает поле зрения. Клавиша по умолчанию: C.",
+  "setting.zoom_fov": "Поле зрения при приближении"
 }

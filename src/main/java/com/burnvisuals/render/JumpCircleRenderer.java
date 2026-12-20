@@ -43,7 +43,7 @@ public final class JumpCircleRenderer {
         wasOnGround = onGround;
 
         if (context.matrices() == null || context.consumers() == null) return;
-        var camera = client.gameRenderer.getMainCamera().getPosition();
+        var camera = client.gameRenderer.getMainCamera().position();
         Render3D.begin(context.matrices(), context.consumers(), camera.x, camera.y, camera.z);
         try {
             long now = System.nanoTime();

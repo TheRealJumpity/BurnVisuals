@@ -10,6 +10,7 @@ import com.burnvisuals.core.event.events.WorldLoadEvent;
 import com.burnvisuals.core.lang.LanguageManager;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
+import com.burnvisuals.module.hud.HudModuleRegistry;
 import com.burnvisuals.ui.clickgui.ClickGuiScreen;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -37,6 +38,7 @@ public final class BurnVisualsMod implements ClientModInitializer {
         configs.registerSection(languages);
         configs.registerSection(ThemeManager.get());
         configs.registerSection(ModuleManager.get());
+        HudModuleRegistry.initialize();
         configs.loadActive();
 
         EventBus events = EventBus.get();

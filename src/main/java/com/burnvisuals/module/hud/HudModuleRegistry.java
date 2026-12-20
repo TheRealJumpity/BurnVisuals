@@ -364,8 +364,8 @@ public final class HudModuleRegistry {
             String value = "Totems  " + count;
             var pos = HudLayoutManager.get().position("totem_counter");
             int width = client.font.width(value) + 16;
-            Render2D.roundedRect(graphics, inventoryX, inventoryY, width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, inventoryX + 8, inventoryY + 6, muted, false);
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("armor_status") instanceof ArmorStatusModule armor && armor.enabled()) {

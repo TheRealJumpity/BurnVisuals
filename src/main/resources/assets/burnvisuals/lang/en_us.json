@@ -19,5 +19,8 @@
   "module.ping.desc": "Displays your current server latency in milliseconds.",
   "module.speed.name": "Speed",
   "module.speed.desc": "Displays your horizontal movement speed in metres per second.",
+  "module.crosshair_dot.name": "Crosshair Dot",
+  "module.crosshair_dot.desc": "Adds a small accent dot to the centre of the vanilla crosshair.",
+  "setting.crosshair_dot_radius": "Dot size",
   "setting.label": "Label"
 }

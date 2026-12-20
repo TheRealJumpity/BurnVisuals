@@ -62,9 +62,9 @@ public final class HudModuleRegistry {
                 float size = dot.radius() * 2.0f;
                 Render2D.rect(graphics, Math.round(centerX - dot.radius()),
                         Math.round(centerY - dot.radius()), Math.round(size), Math.round(size),
-                        ThemeManager.get().accent1());
+                        dot.color());
             } else {
-                Render2D.circle(graphics, centerX, centerY, dot.radius(), ThemeManager.get().accent1());
+                Render2D.circle(graphics, centerX, centerY, dot.radius(), dot.color());
             }
         }
 

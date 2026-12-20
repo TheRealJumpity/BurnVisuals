@@ -5,6 +5,7 @@ import java.util.Deque;
 
 import com.burnvisuals.module.Category;
 import com.burnvisuals.module.Module;
+import com.burnvisuals.module.ModuleIds;
 
 /** Tracks recent local mouse presses for a compact clicks-per-second widget. */
 public final class CpsModule extends Module {
@@ -12,7 +13,7 @@ public final class CpsModule extends Module {
     private static final Deque<Long> RIGHT = new ArrayDeque<>();
 
     public CpsModule() {
-        super("cps", Category.HUD, 0);
+        super(ModuleIds.CPS, Category.HUD, 0);
         setEnabled(true);
     }
 

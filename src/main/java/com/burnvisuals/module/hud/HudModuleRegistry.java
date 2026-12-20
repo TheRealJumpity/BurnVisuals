@@ -21,6 +21,7 @@ public final class HudModuleRegistry {
         modules.register(new DirectionModule());
         modules.register(new BiomeModule());
         modules.register(new PingModule());
+        modules.register(new SpeedModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
@@ -87,6 +88,16 @@ public final class HudModuleRegistry {
                     : client.getConnection().getPlayerInfo(client.player.getUUID());
             String value = "Ping  " + (info == null ? "--" : info.getLatency() + " ms");
             var pos = HudLayoutManager.get().position("ping");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("speed") instanceof SpeedModule speed && speed.enabled()) {
+            var movement = client.player.getDeltaMovement();
+            double blocksPerSecond = Math.sqrt(movement.x * movement.x + movement.z * movement.z) * 20.0;
+            String value = String.format(java.util.Locale.ROOT, "Speed  %.2f m/s", blocksPerSecond);
+            var pos = HudLayoutManager.get().position("speed");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);

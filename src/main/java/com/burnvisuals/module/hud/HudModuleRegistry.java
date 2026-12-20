@@ -106,16 +106,16 @@ public final class HudModuleRegistry {
             Render2D.roundedRect(graphics, pos.x(), pos.y(), graphWidth, graphHeight, 5, 0xB9151B26);
             graphics.drawString(client.font, "FPS", pos.x() + 6, pos.y() + 4, muted, false);
             graphics.drawString(client.font, Integer.toString(client.getFps()), pos.x() + 34, pos.y() + 4, text, false);
+            graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f ms", PERFORMANCE.averageFrameTimeMs()),
+                    pos.x() + 82, pos.y() + 4, muted, false);
             graphics.drawString(client.font, "AVG " + PERFORMANCE.averageFps()
                     + "  MIN " + PERFORMANCE.minimumFps()
                     + "  MAX " + PERFORMANCE.maximumFps(), pos.x() + 6, pos.y() + 17, muted, false);
-            graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "FRAME %.1f ms", PERFORMANCE.averageFrameTimeMs()),
-                    pos.x() + 6, pos.y() + 31, muted, false);
             for (int index = 0; index < PERFORMANCE.sampleCount(); index++) {
                 int sample = PERFORMANCE.sampleAt(index);
                 int barHeight = Math.max(1, Math.round(Math.min(240, sample) / 240.0f * 11.0f));
                 int barX = pos.x() + 6 + index * 3;
-                Render2D.rect(graphics, barX, pos.y() + 46 - barHeight, 2, barHeight, accent);
+                Render2D.rect(graphics, barX, pos.y() + 45 - barHeight, 2, barHeight, accent);
             }
         }
 

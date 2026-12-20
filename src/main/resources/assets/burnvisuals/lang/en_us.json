@@ -4,5 +4,12 @@
   "category.world": "World",
   "category.utilities": "Utilities",
   "category.theme": "Theme",
-  "category.configs": "Configs"
+  "category.configs": "Configs",
+  "module.watermark.name": "Watermark",
+  "module.watermark.desc": "Displays a compact BurnVisuals label.",
+  "module.fps.name": "FPS",
+  "module.fps.desc": "Displays the current client frame rate.",
+  "module.coordinates.name": "Coordinates",
+  "module.coordinates.desc": "Displays your current block coordinates.",
+  "setting.label": "Label"
 }

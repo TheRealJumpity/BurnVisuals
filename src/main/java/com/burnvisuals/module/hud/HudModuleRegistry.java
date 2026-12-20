@@ -67,6 +67,14 @@ public final class HudModuleRegistry {
         );
     }
 
+    private static int resolveX(HudLayoutManager.Position pos, int screenWidth) {
+        return pos.x() < 0 ? screenWidth + pos.x() : pos.x();
+    }
+
+    private static int resolveY(HudLayoutManager.Position pos, int screenHeight) {
+        return pos.y() < 0 ? screenHeight + pos.y() : pos.y();
+    }
+
     private static void drawKey(net.minecraft.client.gui.GuiGraphics graphics, Minecraft client,
                                  int x, int y, int width, String label, boolean pressed, int accent) {
         Render2D.roundedRect(graphics, x, y, width, 18, 4, pressed ? accent : 0xD9151B26);
@@ -220,23 +228,25 @@ public final class HudModuleRegistry {
 
         if (ModuleManager.get().get("keystrokes") instanceof KeystrokesModule keys && keys.enabled()) {
             var pos = HudLayoutManager.get().position("keystrokes");
+            int kx = resolveX(pos, client.getWindow().getGuiScaledWidth());
+            int ky = resolveY(pos, client.getWindow().getGuiScaledHeight());
             int tile = 18, gap = 3;
-            drawKey(graphics, client, pos.x() + tile + gap, pos.y(), tile, "W", client.options.keyUp.isDown(), accent);
-            drawKey(graphics, client, pos.x(), pos.y() + tile + gap, tile, "A", client.options.keyLeft.isDown(), accent);
-            drawKey(graphics, client, pos.x() + tile + gap, pos.y() + tile + gap, tile, "S", client.options.keyDown.isDown(), accent);
-            drawKey(graphics, client, pos.x() + (tile + gap) * 2, pos.y() + tile + gap, tile, "D", client.options.keyRight.isDown(), accent);
+            drawKey(graphics, client, kx + tile + gap, ky, tile, "W", client.options.keyUp.isDown(), accent);
+            drawKey(graphics, client, kx, ky + tile + gap, tile, "A", client.options.keyLeft.isDown(), accent);
+            drawKey(graphics, client, kx + tile + gap, ky + tile + gap, tile, "S", client.options.keyDown.isDown(), accent);
+            drawKey(graphics, client, kx + (tile + gap) * 2, ky + tile + gap, tile, "D", client.options.keyRight.isDown(), accent);
             if (keys.showSpace()) {
-                Render2D.roundedRect(graphics, pos.x(), pos.y() + (tile + gap) * 2, tile * 3 + gap * 2, 10, 4,
+                Render2D.roundedRect(graphics, kx, ky + (tile + gap) * 2, tile * 3 + gap * 2, 10, 4,
                         client.options.keyJump.isDown() ? accent : 0xD9151B26);
-                graphics.drawCenteredString(client.font, "SPACE", pos.x() + (tile * 3 + gap * 2) / 2,
-                        pos.y() + (tile + gap) * 2 + 1, 0xFFF2F4F7);
+                graphics.drawCenteredString(client.font, "SPACE", kx + (tile * 3 + gap * 2) / 2,
+                        ky + (tile + gap) * 2 + 1, 0xFFF2F4F7);
             }
             if (keys.showMouse()) {
                 boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().handle(), 0) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
                 boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().handle(), 1) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-                int mouseY = pos.y() + (tile + gap) * 2 + (keys.showSpace() ? 13 : 0);
-                drawKey(graphics, client, pos.x(), mouseY, 29, "LMB", leftDown, accent);
-                drawKey(graphics, client, pos.x() + 32, mouseY, 29, "RMB", rightDown, accent);
+                int mouseY = ky + (tile + gap) * 2 + (keys.showSpace() ? 13 : 0);
+                drawKey(graphics, client, kx, mouseY, 29, "LMB", leftDown, accent);
+                drawKey(graphics, client, kx + 32, mouseY, 29, "RMB", rightDown, accent);
             }
         }
 
@@ -268,53 +278,58 @@ public final class HudModuleRegistry {
 
         if (ModuleManager.get().get("cps") instanceof CpsModule cps && cps.enabled()) {
             var pos = HudLayoutManager.get().position("cps");
+            int cpsX = resolveX(pos, client.getWindow().getGuiScaledWidth());
             String value = "LMB " + CpsModule.leftCps() + "   RMB " + CpsModule.rightCps();
             int width = client.font.width(value) + 18;
             int drawY = pos.y() < 0 ? client.getWindow().getGuiScaledHeight() + pos.y() : pos.y();
-            Render2D.roundedRect(graphics, pos.x(), drawY, width, 22, 6, 0xD9151B26);
-            Render2D.roundedRect(graphics, pos.x() + 6, drawY + 7, 3, 8, 1, accent);
-            graphics.drawString(client.font, value, pos.x() + 14, drawY + 7, text, false);
+            Render2D.roundedRect(graphics, cpsX, drawY, width, 22, 6, 0xD9151B26);
+            Render2D.roundedRect(graphics, cpsX + 6, drawY + 7, 3, 8, 1, accent);
+            graphics.drawString(client.font, value, cpsX + 14, drawY + 7, text, false);
         }
 
         if (ModuleManager.get().get("compass") instanceof CompassModule compass && compass.enabled()) {
             var pos = HudLayoutManager.get().position("compass");
+            int compassX = resolveX(pos, client.getWindow().getGuiScaledWidth());
+            int compassY = resolveY(pos, client.getWindow().getGuiScaledHeight());
             float yaw = client.player.getYRot();
             int base = Math.floorMod(Math.round(yaw / 45.0f), 8);
             String[] points = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), 180, 42, 7, 0xD9151B26);
-            graphics.drawString(client.font, "COMPASS", pos.x() + 8, pos.y() + 5, muted, false);
+            Render2D.roundedRect(graphics, compassX, compassY, 180, 42, 7, 0xD9151B26);
+            graphics.drawString(client.font, "COMPASS", compassX + 8, compassY + 5, muted, false);
             if (compass.showDegrees()) {
                 graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f°",
-                        (yaw % 360.0f + 360.0f) % 360.0f), pos.x() + 132, pos.y() + 5, text, false);
+                        (yaw % 360.0f + 360.0f) % 360.0f), compassX + 132, compassY + 5, text, false);
             }
-            Render2D.roundedRect(graphics, pos.x() + 8, pos.y() + 18, 164, 1, 1, 0x554B5665);
+            Render2D.roundedRect(graphics, compassX + 8, compassY + 18, 164, 1, 1, 0x554B5665);
             for (int offset = -4; offset <= 4; offset++) {
                 int pointIndex = Math.floorMod(base + offset, 8);
-                int markerX = pos.x() + 90 + offset * 18;
+                int markerX = compassX + 90 + offset * 18;
                 int color = offset == 0 ? accent : muted;
-                graphics.drawCenteredString(client.font, points[pointIndex], markerX, pos.y() + 23, color);
-                Render2D.roundedRect(graphics, markerX, pos.y() + 35, 1, offset == 0 ? 5 : 3, 1, color);
+                graphics.drawCenteredString(client.font, points[pointIndex], markerX, compassY + 23, color);
+                Render2D.roundedRect(graphics, markerX, compassY + 35, 1, offset == 0 ? 5 : 3, 1, color);
             }
-            Render2D.roundedRect(graphics, pos.x() + 89, pos.y() + 17, 2, 3, 1, accent);
+            Render2D.roundedRect(graphics, compassX + 89, compassY + 17, 2, 3, 1, accent);
         }
 
         if (ModuleManager.get().get("inventory_preview") instanceof InventoryPreviewModule preview && preview.enabled()) {
             var pos = HudLayoutManager.get().position("inventory_preview");
+            int inventoryX = resolveX(pos, client.getWindow().getGuiScaledWidth());
+            int inventoryY = resolveY(pos, client.getWindow().getGuiScaledHeight());
             int slots = 9, slotSize = 20, panelWidth = slots * slotSize + 10;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), panelWidth, 30, 7, 0xD9151B26);
+            Render2D.roundedRect(graphics, inventoryX, inventoryY, panelWidth, 30, 7, 0xD9151B26);
             for (int slot = 0; slot < slots; slot++) {
-                int slotX = pos.x() + 5 + slot * slotSize;
+                int slotX = inventoryX + 5 + slot * slotSize;
                 boolean selected = client.player.getInventory().getSelectedSlot() == slot;
-                Render2D.roundedRect(graphics, slotX, pos.y() + 5, 19, 19, 4,
+                Render2D.roundedRect(graphics, slotX, inventoryY + 5, 19, 19, 4,
                         selected ? ColorUtils.mulAlpha(accent, 0.48f) : 0x55353D49);
                 var stack = client.player.getInventory().getItem(slot);
                 if (!stack.isEmpty()) {
-                    graphics.renderItem(stack, slotX + 1, pos.y() + 6);
-                    graphics.renderItemDecorations(client.font, stack, slotX + 1, pos.y() + 6);
+                    graphics.renderItem(stack, slotX + 1, inventoryY + 6);
+                    graphics.renderItemDecorations(client.font, stack, slotX + 1, inventoryY + 6);
                 }
             }
             if (preview.showArmor()) {
-                int armorY = pos.y() + 34;
+                int armorY = inventoryY + 34;
                 var armorPieces = java.util.List.of(
                         client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
                         client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST),
@@ -322,7 +337,7 @@ public final class HudModuleRegistry {
                         client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET));
                 for (int i = 0; i < armorPieces.size(); i++) {
                     var stack = armorPieces.get(i);
-                    int slotX = pos.x() + 5 + i * 22;
+                    int slotX = inventoryX + 5 + i * 22;
                     Render2D.roundedRect(graphics, slotX, armorY, 21, 21, 4, 0xD9151B26);
                     if (!stack.isEmpty()) {
                         graphics.renderItem(stack, slotX + 2, armorY + 2);
@@ -349,8 +364,8 @@ public final class HudModuleRegistry {
             String value = "Totems  " + count;
             var pos = HudLayoutManager.get().position("totem_counter");
             int width = client.font.width(value) + 16;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            Render2D.roundedRect(graphics, inventoryX, inventoryY, width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, inventoryX + 8, inventoryY + 6, muted, false);
         }
 
         if (ModuleManager.get().get("armor_status") instanceof ArmorStatusModule armor && armor.enabled()) {

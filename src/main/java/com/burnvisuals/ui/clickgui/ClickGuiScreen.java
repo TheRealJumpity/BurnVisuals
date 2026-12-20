@@ -122,6 +122,10 @@ public final class ClickGuiScreen extends Screen {
         int x = (width - PANEL_W) / 2;
         int y = (height - PANEL_H) / 2;
         if (button == 0) {
+            if (Render2D.hovered(mouseX, mouseY, x + 12, y + PANEL_H - 48, 158, 30)) {
+                minecraft.setScreen(new HudEditorScreen());
+                return true;
+            }
             int navY = y + 78;
             for (Category item : Category.values()) {
                 if (item == Category.THEME || item == Category.CONFIGS) continue;

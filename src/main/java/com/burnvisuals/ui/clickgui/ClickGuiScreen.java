@@ -46,8 +46,12 @@ public final class ClickGuiScreen extends Screen {
     private int lastLanguageVersion = -1;
     private final long openedAt = System.nanoTime();
 
-    public ClickGuiScreen() {
+    public ClickGuiScreen() { this(Category.HUD); }
+
+    public ClickGuiScreen(Category initialCategory) {
         super(Component.literal("BurnVisuals"));
+        this.category = initialCategory == Category.THEME || initialCategory == Category.CONFIGS
+                ? Category.HUD : initialCategory;
     }
 
     private int panelWidth() { return Math.min(1080, Math.max(320, width - 24)); }

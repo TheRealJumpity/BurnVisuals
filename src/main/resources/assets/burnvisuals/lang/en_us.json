@@ -46,5 +46,11 @@
   "setting.crosshair_dot_color": "Dot colour",
   "setting.weather_detail": "Weather label",
   "setting.chunk_vertical": "Show vertical chunk",
-  "setting.dimension_format": "Dimension label"
+  "setting.dimension_format": "Dimension label",
+  "module.target_ring.name": "Target Ring",
+  "module.target_ring.desc": "Shows a configurable ring around the crosshair while an entity is targeted.",
+  "setting.target_ring_radius": "Ring radius",
+  "setting.target_ring_thickness": "Ring thickness",
+  "setting.target_ring_color": "Ring colour",
+  "setting.target_info_health": "Show target health"
 }

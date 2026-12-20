@@ -46,11 +46,22 @@ public final class HudModuleRegistry {
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
         modules.register(new DimensionModule());
+        modules.register(new KeystrokesModule());
+        modules.register(new CompassModule());
+        modules.register(new InventoryPreviewModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
                 (graphics, deltaTracker) -> render(graphics)
         );
+    }
+
+    private static void drawKey(net.minecraft.client.gui.GuiGraphics graphics, Minecraft client,
+                                 int x, int y, int width, String label, boolean pressed, int accent) {
+        Render2D.roundedRect(graphics, x, y, width, 18, 4, pressed ? accent : 0xD9151B26);
+        Render2D.outline(graphics, x, y, width, 18, 4, 1, pressed ? ColorUtils.mulAlpha(accent, 0.9f) : 0x553F4A59);
+        graphics.drawCenteredString(client.font, label, x + width / 2, y + 5,
+                pressed ? 0xFF10151C : 0xFFE8ECF2);
     }
 
     private static void render(net.minecraft.client.gui.GuiGraphics graphics) {
@@ -194,6 +205,81 @@ public final class HudModuleRegistry {
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("keystrokes") instanceof KeystrokesModule keys && keys.enabled()) {
+            var pos = HudLayoutManager.get().position("keystrokes");
+            int tile = 18, gap = 3;
+            drawKey(graphics, client, pos.x() + tile + gap, pos.y(), tile, "W", client.options.keyUp.isDown(), accent);
+            drawKey(graphics, client, pos.x(), pos.y() + tile + gap, tile, "A", client.options.keyLeft.isDown(), accent);
+            drawKey(graphics, client, pos.x() + tile + gap, pos.y() + tile + gap, tile, "S", client.options.keyDown.isDown(), accent);
+            drawKey(graphics, client, pos.x() + (tile + gap) * 2, pos.y() + tile + gap, tile, "D", client.options.keyRight.isDown(), accent);
+            if (keys.showSpace()) {
+                Render2D.roundedRect(graphics, pos.x(), pos.y() + (tile + gap) * 2, tile * 3 + gap * 2, 10, 4,
+                        client.options.keyJump.isDown() ? accent : 0xD9151B26);
+                graphics.drawCenteredString(client.font, "SPACE", pos.x() + (tile * 3 + gap * 2) / 2,
+                        pos.y() + (tile + gap) * 2 + 1, 0xFFF2F4F7);
+            }
+            if (keys.showMouse()) {
+                boolean leftDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().handle(), 0) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                boolean rightDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().handle(), 1) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                int mouseY = pos.y() + (tile + gap) * 2 + (keys.showSpace() ? 13 : 0);
+                drawKey(graphics, client, pos.x(), mouseY, 29, "LMB", leftDown, accent);
+                drawKey(graphics, client, pos.x() + 32, mouseY, 29, "RMB", rightDown, accent);
+            }
+        }
+
+        if (ModuleManager.get().get("compass") instanceof CompassModule compass && compass.enabled()) {
+            var pos = HudLayoutManager.get().position("compass");
+            String heading = client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
+            float yaw = client.player.getYRot();
+            String value = compass.showDegrees()
+                    ? heading + "  " + String.format(java.util.Locale.ROOT, "%.1f°", (yaw % 360.0f + 360.0f) % 360.0f)
+                    : heading;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), 154, 30, 7, 0xD9151B26);
+            Render2D.roundedRect(graphics, pos.x() + 7, pos.y() + 7, 16, 16, 5, accent);
+            graphics.drawCenteredString(client.font, "N", pos.x() + 15, pos.y() + 11, 0xFF10151C);
+            graphics.drawString(client.font, value, pos.x() + 30, pos.y() + 11, text, false);
+            Render2D.roundedRect(graphics, pos.x() + 7, pos.y() + 26, 140, 1, 1, 0x554B5665);
+        }
+
+        if (ModuleManager.get().get("inventory_preview") instanceof InventoryPreviewModule preview && preview.enabled()) {
+            var pos = HudLayoutManager.get().position("inventory_preview");
+            int slots = 9, slotSize = 20, panelWidth = slots * slotSize + 10;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), panelWidth, 30, 7, 0xD9151B26);
+            for (int slot = 0; slot < slots; slot++) {
+                int slotX = pos.x() + 5 + slot * slotSize;
+                boolean selected = client.player.getInventory().getSelectedSlot() == slot;
+                Render2D.roundedRect(graphics, slotX, pos.y() + 5, 19, 19, 4,
+                        selected ? ColorUtils.mulAlpha(accent, 0.48f) : 0x55353D49);
+                var stack = client.player.getInventory().getItem(slot);
+                if (!stack.isEmpty()) {
+                    graphics.renderItem(stack, slotX + 1, pos.y() + 6);
+                    graphics.renderItemDecorations(client.font, stack, slotX + 1, pos.y() + 6);
+                }
+            }
+            if (preview.showArmor()) {
+                int armorY = pos.y() + 34;
+                var armorPieces = java.util.List.of(
+                        client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
+                        client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST),
+                        client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS),
+                        client.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET));
+                for (int i = 0; i < armorPieces.size(); i++) {
+                    var stack = armorPieces.get(i);
+                    int slotX = pos.x() + 5 + i * 22;
+                    Render2D.roundedRect(graphics, slotX, armorY, 21, 21, 4, 0xD9151B26);
+                    if (!stack.isEmpty()) {
+                        graphics.renderItem(stack, slotX + 2, armorY + 2);
+                        if (stack.isDamageableItem()) {
+                            float remaining = 1.0f - stack.getDamageValue() / (float) stack.getMaxDamage();
+                            Render2D.roundedRect(graphics, slotX + 3, armorY + 18, 15, 2, 1, 0xFF303640);
+                            Render2D.roundedRect(graphics, slotX + 3, armorY + 18, 15 * remaining, 2, 1,
+                                    remaining > 0.5f ? 0xFF58D68D : remaining > 0.25f ? 0xFFFFC45E : 0xFFFF6470);
+                        }
+                    }
+                }
+            }
         }
 
         if (ModuleManager.get().get("totem_counter") instanceof TotemCounterModule totems && totems.enabled()) {

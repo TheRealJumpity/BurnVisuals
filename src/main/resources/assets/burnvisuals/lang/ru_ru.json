@@ -62,5 +62,15 @@
   "module.player_cards.name": "Карточки игроков",
   "module.player_cards.desc": "Показывает карточки ближайших игроков в прямой видимости.",
   "setting.player_cards_distance": "Максимальная дистанция",
-  "setting.player_cards_health": "Показывать здоровье"
+  "setting.player_cards_health": "Показывать здоровье",
+  "module.keystrokes.name": "Нажатия клавиш",
+  "module.keystrokes.desc": "Показывает нажатия WASD, прыжка и кнопок мыши.",
+  "setting.keystrokes_mouse": "Показывать кнопки мыши",
+  "setting.keystrokes_space": "Показывать прыжок",
+  "module.compass.name": "Компас",
+  "module.compass.desc": "Показывает направление взгляда и угол поворота.",
+  "setting.compass_degrees": "Показывать градусы",
+  "module.inventory_preview.name": "Инвентарь",
+  "module.inventory_preview.desc": "Показывает панель быстрого доступа и надетую броню.",
+  "setting.inventory_preview_armor": "Показывать броню"
 }

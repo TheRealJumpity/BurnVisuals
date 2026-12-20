@@ -19,6 +19,7 @@ import org.lwjgl.glfw.GLFW;
 public final class WaypointsScreen extends Screen {
     private String input = "Waypoint";
     private String selected;
+    private int scroll;
 
     public WaypointsScreen() { super(Component.literal("BurnVisuals Waypoints")); }
 
@@ -42,9 +43,9 @@ public final class WaypointsScreen extends Screen {
                 x + 22, y + 116, 0xFF8994A6, false);
         List<WaypointManager.Waypoint> points = WaypointManager.get().all();
         int rowY = y + 136;
-        for (int i = 0; i < points.size() && i < 5; i++) {
+        for (int i = scroll; i < points.size() && i < scroll + 5; i++) {
             var point = points.get(i);
-            int py = rowY + i * 37;
+            int py = rowY + (i - scroll) * 37;
             boolean chosen = point.name().equals(selected);
             Render2D.roundedRect(g, x + 20, py, 480, 31, 6, chosen ? 0xFF303A48 : 0xFF1B222B);
             if (chosen) Render2D.roundedRect(g, x + 20, py + 6, 2, 19, 1, 0xFFFF8A3D);
@@ -81,8 +82,8 @@ public final class WaypointsScreen extends Screen {
             return true;
         }
         List<WaypointManager.Waypoint> points = WaypointManager.get().all();
-        for (int i = 0; i < points.size() && i < 5; i++) {
-            int py = y + 136 + i * 37;
+        for (int i = scroll; i < points.size() && i < scroll + 5; i++) {
+            int py = y + 136 + (i - scroll) * 37;
             if (Render2D.hovered(event.x(), event.y(), x + 20, py, 480, 31)) {
                 selected = points.get(i).name();
                 input = selected;
@@ -101,6 +102,12 @@ public final class WaypointsScreen extends Screen {
             return true;
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        scroll = Math.max(0, Math.min(Math.max(0, WaypointManager.get().all().size() - 5),
+                scroll - (int) Math.signum(deltaY)));
+        return true;
     }
 
     @Override public boolean charTyped(CharacterEvent event) {

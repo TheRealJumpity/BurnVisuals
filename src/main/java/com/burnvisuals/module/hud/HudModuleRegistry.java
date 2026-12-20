@@ -72,8 +72,9 @@ public final class HudModuleRegistry {
         }
 
         if (ModuleManager.get().get("biome") instanceof BiomeModule biome && biome.enabled()) {
-            String biomeName = client.level.getBiome(client.player.blockPosition()).unwrapKey()
-                    .map(key -> key.location().getPath().replace('_', ' ')).orElse("unknown");
+            String biomeKey = client.level.getBiome(client.player.blockPosition()).unwrapKey()
+                    .map(Object::toString).orElse("unknown");
+            String biomeName = biomeKey.replaceAll("^.* / ", "").replace("]", "").replace('_', ' ');
             String value = "Biome  " + biomeName;
             var pos = HudLayoutManager.get().position("biome");
             int width = client.font.width(value) + 16;

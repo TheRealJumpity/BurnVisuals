@@ -12,6 +12,9 @@ import com.burnvisuals.render.Render2D;
 import com.burnvisuals.ui.hudeditor.HudEditorScreen;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -112,7 +115,10 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         int x = (width - PANEL_W) / 2;
         int y = (height - PANEL_H) / 2;
         if (button == 0) {
@@ -146,7 +152,7 @@ public final class ClickGuiScreen extends Screen {
                 rowY += 56;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -157,18 +163,20 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        if (!Character.isISOControl(codePoint) && search.length() < 48) {
-            search += codePoint;
+    public boolean charTyped(CharacterEvent event) {
+        int codePoint = event.codepoint();
+        if (event.isAllowedChatCharacter() && search.length() < 48) {
+            search += new String(Character.toChars(codePoint));
             scroll = 0;
             refresh();
             return true;
         }
-        return super.charTyped(codePoint, modifiers);
+        return super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
             return true;
@@ -179,7 +187,7 @@ public final class ClickGuiScreen extends Screen {
             refresh();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override

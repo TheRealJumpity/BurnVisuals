@@ -3,8 +3,6 @@ package com.burnvisuals.module.hud;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
 import com.burnvisuals.module.visuals.CrosshairDotModule;
-import com.burnvisuals.module.world.WorldTimeModule;
-import com.burnvisuals.module.world.LightLevelModule;
 import com.burnvisuals.module.world.WeatherModule;
 import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.module.world.DimensionModule;
@@ -31,8 +29,6 @@ public final class HudModuleRegistry {
         modules.register(new TotemCounterModule());
         modules.register(new ArmorStatusModule());
         modules.register(new CrosshairDotModule());
-        modules.register(new WorldTimeModule());
-        modules.register(new LightLevelModule());
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
         modules.register(new DimensionModule());
@@ -161,27 +157,6 @@ public final class HudModuleRegistry {
             int width = client.font.width(label) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, label, pos.x() + 8, pos.y() + 6, muted, false);
-        }
-
-        if (ModuleManager.get().get("world_time") instanceof WorldTimeModule worldTime && worldTime.enabled()) {
-            long ticks = Math.floorMod(client.level.getDayTime(), 24000L);
-            long clockTicks = (ticks + 6000L) % 24000L;
-            int hour = (int) (clockTicks / 1000L);
-            int minute = (int) ((clockTicks % 1000L) * 60L / 1000L);
-            String value = String.format(java.util.Locale.ROOT, "World Time  %02d:%02d", hour, minute);
-            var pos = HudLayoutManager.get().position("world_time");
-            int width = client.font.width(value) + 16;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
-        }
-
-        if (ModuleManager.get().get("light_level") instanceof LightLevelModule light && light.enabled()) {
-            int level = client.level.getMaxLocalRawBrightness(client.player.blockPosition());
-            String value = "Light  " + level;
-            var pos = HudLayoutManager.get().position("light_level");
-            int width = client.font.width(value) + 16;
-            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("weather") instanceof WeatherModule weather && weather.enabled()) {

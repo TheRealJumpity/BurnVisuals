@@ -20,12 +20,16 @@ import net.minecraft.resources.Identifier;
 
 /** Registers the first functional HUD modules and their single HUD render layer. */
 public final class HudModuleRegistry {
+    private static final java.util.ArrayDeque<Integer> FPS_SAMPLES = new java.util.ArrayDeque<>();
+    private static int fpsSampleTicks;
+
     private HudModuleRegistry() { }
 
     public static void initialize() {
         ModuleManager modules = ModuleManager.get();
         modules.register(new WatermarkModule());
         modules.register(new FpsModule());
+        modules.register(new FpsGraphModule());
         modules.register(new CoordinatesModule());
         modules.register(new DirectionModule());
         modules.register(new BiomeModule());
@@ -93,6 +97,28 @@ public final class HudModuleRegistry {
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 18, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 5, muted, false);
+        }
+
+
+        if (ModuleManager.get().get("fps_graph") instanceof FpsGraphModule graph && graph.enabled()) {
+            if (++fpsSampleTicks >= 10) {
+                fpsSampleTicks = 0;
+                if (FPS_SAMPLES.size() >= 48) FPS_SAMPLES.removeFirst();
+                FPS_SAMPLES.addLast(Math.max(0, Math.min(240, client.getFps())));
+            }
+            var pos = HudLayoutManager.get().position("fps_graph");
+            int graphWidth = 104;
+            int graphHeight = 34;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), graphWidth, graphHeight, 5, 0xB9151B26);
+            graphics.drawString(client.font, "FPS", pos.x() + 6, pos.y() + 4, muted, false);
+            int index = 0;
+            for (int sample : FPS_SAMPLES) {
+                int barHeight = Math.max(1, Math.round(sample / 240.0f * 18.0f));
+                int barX = pos.x() + 6 + index * 2;
+                Render2D.rect(graphics, barX, pos.y() + 27 - barHeight, 1, barHeight, accent);
+                index++;
+            }
+            graphics.drawString(client.font, Integer.toString(client.getFps()), pos.x() + 72, pos.y() + 4, text, false);
         }
 
         if (ModuleManager.get().get("coordinates") instanceof CoordinatesModule coordinates && coordinates.enabled()) {

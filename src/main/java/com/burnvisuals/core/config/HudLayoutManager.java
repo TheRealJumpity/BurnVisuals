@@ -12,12 +12,16 @@ public final class HudLayoutManager implements ConfigSection {
 
     public record Position(int x, int y) { }
     private final Map<String, Position> positions = new LinkedHashMap<>();
+    private float hudScale = 1.0f;
+    public float hudScale() { return hudScale; }
+    public void setHudScale(float scale) { hudScale = Math.max(0.5f, Math.min(1.75f, scale)); }
 
     private HudLayoutManager() { resetPositions(); }
 
     /** Restore every built-in HUD widget to its original position. */
     public void resetPositions() {
         positions.clear();
+        hudScale = 1.0f;
         positions.put("watermark", new Position(8, 8));
         positions.put("fps", new Position(8, 33));
         positions.put("fps_graph", new Position(8, 58));
@@ -49,6 +53,7 @@ public final class HudLayoutManager implements ConfigSection {
 
     @Override public JsonObject save() {
         JsonObject root = new JsonObject();
+        root.addProperty("hud_scale", hudScale);
         for (Map.Entry<String, Position> entry : positions.entrySet()) {
             JsonObject point = new JsonObject();
             point.addProperty("x", entry.getValue().x());
@@ -59,6 +64,9 @@ public final class HudLayoutManager implements ConfigSection {
     }
 
     @Override public void load(JsonObject root) {
+        if (root.has("hud_scale") && root.get("hud_scale").isJsonPrimitive()) {
+            try { setHudScale(root.get("hud_scale").getAsFloat()); } catch (RuntimeException ignored) { }
+        }
         for (String id : positions.keySet()) {
             if (!root.has(id) || !root.get(id).isJsonObject()) continue;
             JsonObject point = root.getAsJsonObject(id);

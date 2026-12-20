@@ -31,8 +31,8 @@ import org.lwjgl.glfw.GLFW;
 public final class ClickGuiScreen extends Screen {
     private static final int PANEL_BASE_W = 860;
     private static final int PANEL_BASE_H = 540;
-    private static final int CARD_H = 82;
-    private static final int CARD_GAP = 10;
+    private static final int CARD_H = 48;
+    private static final int CARD_GAP = 6;
 
     private Category category = Category.HUD;
     private String search = "";
@@ -57,7 +57,7 @@ public final class ClickGuiScreen extends Screen {
     private int contentTop() { return top() + 151; }
     private int contentBottom() { return top() + panelHeight() - 36; }
     private int contentHeight() { return Math.max(1, contentBottom() - contentTop()); }
-    private int columns() { return contentW() >= 470 ? 2 : 1; }
+    private int columns() { return 1; }
     private int cardW() { return Math.max(1, (contentW() - (columns() - 1) * CARD_GAP) / columns()); }
 
     @Override
@@ -211,53 +211,36 @@ public final class ClickGuiScreen extends Screen {
         g.drawString(font, visible.size() + " ITEMS", cx, y + 126, 0xFF77818F, false);
         g.drawString(font, "SCROLL TO EXPLORE", cx + cw - 117, y + 126, 0xFF626C79, false);
 
-        // Animated module tiles
+        // Compact module rows, matching the reference's dense settings-list layout.
         Render2D.pushClip(g, cx, contentTop(), cw, contentHeight());
         if (visible.isEmpty()) {
-            Render2D.roundedRect(g, cx, contentTop() + 5, cw, 82, 9, 0xFF191E25);
+            Render2D.roundedRect(g, cx, contentTop() + 5, cw, 72, 8, 0xFF191E25);
             g.drawString(font, search.isEmpty() ? "Nothing here yet" : "No matching modules",
-                    cx + 16, contentTop() + 22, 0xFFE1E5EB, false);
+                    cx + 14, contentTop() + 17, 0xFFE1E5EB, false);
             g.drawString(font, search.isEmpty() ? "Choose another section from the left rail."
-                    : "Try a different search term.", cx + 16, contentTop() + 42, 0xFF858E9B, false);
+                    : "Try a different search term.", cx + 14, contentTop() + 37, 0xFF858E9B, false);
         } else {
-            int cardWidth = cardW();
             for (int i = 0; i < visible.size(); i++) {
                 Module module = visible.get(i);
-                int col = i % columns(), row = i / columns();
-                int cardX = cx + col * (cardWidth + CARD_GAP);
-                int cardY = contentTop() + row * (CARD_H + CARD_GAP) - scroll;
+                int cardX = cx;
+                int cardY = contentTop() + i * (CARD_H + CARD_GAP) - scroll;
                 if (cardY + CARD_H < contentTop() || cardY > contentBottom()) continue;
-                boolean hovered = Render2D.hovered(mouseX, mouseY, cardX, cardY, cardWidth, CARD_H);
-                Render2D.roundedRect(g, cardX, cardY, cardWidth, CARD_H, 9,
-                        hovered ? 0xFF222832 : 0xFF191E25);
-                Render2D.outline(g, cardX, cardY, cardWidth, CARD_H, 9, 1,
-                        hovered ? 0xFF46505E : 0xFF2A303A);
+                boolean hovered = Render2D.hovered(mouseX, mouseY, cardX, cardY, cw, CARD_H);
+                Render2D.roundedRect(g, cardX, cardY, cw, CARD_H, 7,
+                        hovered ? 0xFF242A33 : 0xFF1B2027);
+                Render2D.outline(g, cardX, cardY, cw, CARD_H, 7, 1,
+                        hovered ? 0xFF46505E : 0xFF2B313B);
                 if (module.enabled()) {
-                    Render2D.roundedRect(g, cardX + 1, cardY + 13, 3, CARD_H - 26, 2, accent);
-                    Render2D.glow(g, cardX + 1, cardY + 13, 3, CARD_H - 26, 2, accent, 0.28f, 3);
+                    Render2D.roundedRect(g, cardX + 1, cardY + 8, 2, CARD_H - 16, 1, accent);
                 }
 
-                // Distinct module glyph tile
-                Render2D.roundedRect(g, cardX + 12, cardY + 13, 35, 35, 9,
-                        module.enabled() ? 0xFF3A2922 : 0xFF282E38);
-                String glyph = module.displayName().isEmpty() ? "?" :
-                        module.displayName().substring(0, Math.min(2, module.displayName().length())).toUpperCase(Locale.ROOT);
-                g.drawString(font, glyph, cardX + 20, cardY + 26,
-                        module.enabled() ? 0xFFFFB68A : 0xFFAAB3C0, false);
-
-                int textX = cardX + 57;
-                int switchX = cardX + cardWidth - 47;
-                int titleW = Math.max(30, switchX - textX - 8);
-                g.drawString(font, fitted(module.displayName(), titleW), textX, cardY + 14,
+                int textX = cardX + 14;
+                int switchX = cardX + cw - 48;
+                int titleW = Math.max(48, switchX - textX - 12);
+                g.drawString(font, fitted(module.displayName(), titleW), textX, cardY + 9,
                         0xFFF0F2F6, false);
-                g.drawString(font, fitted(module.description(), Math.max(40, cardWidth - 80)),
-                        textX, cardY + 33, 0xFF8993A0, false);
-
-                String state = module.enabled() ? "ENABLED" : "DISABLED";
-                int stateColor = module.enabled() ? 0xFF82D7A2 : 0xFF7A8491;
-                Render2D.roundedRect(g, textX, cardY + 56, module.enabled() ? 57 : 62, 15, 5,
-                        module.enabled() ? 0xFF20372D : 0xFF292F38);
-                g.drawString(font, state, textX + 6, cardY + 60, stateColor, false);
+                g.drawString(font, fitted(module.description(), titleW), textX, cardY + 27,
+                        0xFF8993A0, false);
 
                 float target = module.enabled() ? 1.0f : 0.0f;
                 float progress = switchAnimations.getOrDefault(module.id(), target);
@@ -265,9 +248,15 @@ public final class ClickGuiScreen extends Screen {
                 if (Math.abs(target - progress) < 0.01f) progress = target;
                 switchAnimations.put(module.id(), progress);
                 drawSwitch(g, switchX, cardY + 14, progress, accent);
+
                 if (!module.settings().isEmpty()) {
-                    Render2D.roundedRect(g, switchX + 1, cardY + 51, 32, 19, 6, 0xFF2A3039);
-                    g.drawString(font, "SET", switchX + 8, cardY + 57, 0xFFADB6C2, false);
+                    int settingsX = switchX - 35;
+                    Render2D.roundedRect(g, settingsX, cardY + 13, 27, 22, 5,
+                            hovered ? 0xFF343C48 : 0xFF292F38);
+                    g.drawString(font, "...", settingsX + 9, cardY + 18, 0xFFB7C0CC, false);
+                }
+                if (module.enabled()) {
+                    Render2D.circle(g, cardX + cw - 60, cardY + 24, 2.5f, 0xFF79D69B);
                 }
             }
         }
@@ -327,14 +316,13 @@ public final class ClickGuiScreen extends Screen {
         }
 
         searchFocused = false;
-        int cardWidth = cardW();
+        int cardWidth = contentW();
         for (int i = 0; i < visible.size(); i++) {
             Module module = visible.get(i);
-            int col = i % columns(), row = i / columns();
-            int cardX = cx + col * (cardWidth + CARD_GAP);
-            int cardY = contentTop() + row * (CARD_H + CARD_GAP) - scroll;
+            int cardX = cx;
+            int cardY = contentTop() + i * (CARD_H + CARD_GAP) - scroll;
             if (Render2D.hovered(mx, my, cardX, cardY, cardWidth, CARD_H)) {
-                if (!module.settings().isEmpty() && mx >= cardX + cardWidth - 60) {
+                if (!module.settings().isEmpty() && mx >= cardX + cardWidth - 88 && mx < cardX + cardWidth - 48) {
                     minecraft.setScreen(new ModuleSettingsScreen(module));
                 } else {
                     module.toggle();

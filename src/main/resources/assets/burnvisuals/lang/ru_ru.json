@@ -57,5 +57,6 @@
   "setting.target_ring_radius": "Радиус кольца",
   "setting.target_ring_thickness": "Толщина кольца",
   "setting.target_ring_color": "Цвет кольца",
-  "setting.target_info_health": "Показывать здоровье цели"
+  "setting.target_info_health": "Показывать здоровье цели",
+  "setting.watermark_icon": "Показывать значок бренда"
 }

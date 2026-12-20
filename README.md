@@ -25,7 +25,7 @@ Run `python build_and_zip.py` (or `make_source_zip.bat`) to package the source a
 | 1 | Build system, wrapper, CI, event bus, language engine, theme engine, config manager | Implemented |
 | 2 | Render2D, Render3D, font renderer | Implemented; vanilla GUI renderer, no custom GLSL |
 | 3 | Module/setting foundation, ClickGUI, language toggle, HUD editor preview | Foundation committed; advanced controls and persistent HUD layout remain |
-| 4 | HUD and visual/player modules | Not implemented |
+| 4 | HUD and visual/player modules | In progress: Watermark, FPS and Coordinates modules added; build verification pending |
 | 5 | World and utility modules, mixins, complete translations | Not implemented |
 
 ## Safety scope

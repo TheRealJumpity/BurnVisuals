@@ -183,7 +183,10 @@ public final class HudModuleRegistry {
         }
 
         if (ModuleManager.get().get("dimension") instanceof DimensionModule dimension && dimension.enabled()) {
-            String value = "Dimension  " + client.level.dimension().location().getPath().replace('_', ' ');
+            String dimensionName = client.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? "Overworld"
+                    : client.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Nether"
+                    : client.level.dimension() == net.minecraft.world.level.Level.END ? "The End" : "Custom";
+            String value = "Dimension  " + dimensionName;
             var pos = HudLayoutManager.get().position("dimension");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);

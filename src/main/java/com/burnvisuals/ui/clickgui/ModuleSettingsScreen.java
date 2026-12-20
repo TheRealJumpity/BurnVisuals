@@ -94,6 +94,8 @@ public final class ModuleSettingsScreen extends Screen {
         String bindLabel = listeningForKey ? "PRESS A KEY..." : keyName(module.keyCode()) + "  (CLICK)";
         g.drawString(font, bindLabel, x + w - 190, bindY + 12,
                 listeningForKey ? ThemeManager.get().accent1() : 0xFFE9EDF4, false);
+        Render2D.roundedRect(g, x + w - 82, bindY + 5, 62, 24, 5, 0xFF303B4B);
+        g.drawString(font, "DEFAULT", x + w - 74, bindY + 13, 0xFFE9EDF4, false);
         int shared = sharedBindingCount();
         String hint = shared == 0 ? "BACKSPACE clears the key" : "WARNING: ALSO BOUND TO " + shared + " OTHER MODULE(S)";
         g.drawString(font, hint, x + 20, y + h - 10, shared == 0 ? 0xFF778397 : 0xFFFFB86B, false);
@@ -106,7 +108,13 @@ public final class ModuleSettingsScreen extends Screen {
         int w = 420, h = panelHeight();
         int x = (width - w) / 2, y = (height - h) / 2;
         int bindY = y + h - 48;
-        if (Render2D.hovered(event.x(), event.y(), x + 14, bindY, w - 28, 34)) {
+        if (Render2D.hovered(event.x(), event.y(), x + w - 84, bindY + 3, 66, 28)) {
+            module.setKeyCode(module.defaultKey());
+            listeningForKey = false;
+            ConfigManager.get().saveActive();
+            return true;
+        }
+        if (Render2D.hovered(event.x(), event.y(), x + 14, bindY, w - 104, 34)) {
             listeningForKey = true;
             return true;
         }

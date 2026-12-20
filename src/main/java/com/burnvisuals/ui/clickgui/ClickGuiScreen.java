@@ -115,15 +115,15 @@ public final class ClickGuiScreen extends Screen {
         g.fill(0, 0, width, height, 0xB8000000);
         Render2D.pushTranslate(g, 0, Math.round((1.0f - eased) * 12.0f));
 
-        Render2D.shadow(g, x, y, PANEL_W, PANEL_H, 13, 1.0f);
-        Render2D.roundedRect(g, x, y, PANEL_W, PANEL_H, 13, 0xF00F1116);
-        Render2D.roundedRect(g, x, y, SIDEBAR_W, PANEL_H, 13, 0xFF14171D);
-        Render2D.rect(g, x + SIDEBAR_W - 12, y + 12, 12, PANEL_H - 24, 0xFF14171D);
-        Render2D.rect(g, x + SIDEBAR_W, y + 18, 1, PANEL_H - 36, 0xFF282C34);
+        Render2D.shadow(g, x, y, panelWidth(), panelHeight(), 13, 1.0f);
+        Render2D.roundedRect(g, x, y, panelWidth(), panelHeight(), 13, 0xF00F1116);
+        Render2D.roundedRect(g, x, y, SIDEBAR_W, panelHeight(), 13, 0xFF14171D);
+        Render2D.rect(g, x + SIDEBAR_W - 12, y + 12, 12, panelHeight() - 24, 0xFF14171D);
+        Render2D.rect(g, x + SIDEBAR_W, y + 18, 1, panelHeight() - 36, 0xFF282C34);
 
         // Animated top accent and brand block
         float pulse = 0.72f + 0.28f * (float) Math.sin(System.nanoTime() / 420_000_000.0);
-        Render2D.roundedGradientH(g, x + 14, y + 2, PANEL_W - 28, 2, 1,
+        Render2D.roundedGradientH(g, x + 14, y + 2, panelWidth() - 28, 2, 1,
                 com.burnvisuals.core.theme.ColorUtils.mulAlpha(accent, pulse),
                 com.burnvisuals.core.theme.ColorUtils.mulAlpha(0xFFFFA36C, pulse));
         Render2D.roundedRect(g, x + 17, y + 18, 32, 32, 9, accent);
@@ -148,7 +148,7 @@ public final class ClickGuiScreen extends Screen {
         }
 
         // Bottom action
-        int editY = y + PANEL_H - 54;
+        int editY = y + panelHeight() - 54;
         Render2D.roundedRect(g, x + 12, editY, SIDEBAR_W - 24, 35, 7, 0xFF252A33);
         g.drawString(font, "HUD EDITOR", x + 25, editY + 13, 0xFFD9DDE4, false);
         g.drawString(font, "Drag HUD elements", x + 18, editY - 17, 0xFF747C88, false);
@@ -166,7 +166,7 @@ public final class ClickGuiScreen extends Screen {
         g.drawString(font, search.isEmpty() ? "Search modules..." : fitted(search, searchW - 22),
                 searchX + 11, searchY + 11, search.isEmpty() ? 0xFF747D89 : 0xFFE5E8ED, false);
 
-        int langX = x + PANEL_W - 83;
+        int langX = x + panelWidth() - 83;
         Render2D.roundedRect(g, langX, searchY, 66, 30, 7, 0xFF20242C);
         g.drawString(font, LanguageManager.get().current().name(), langX + 13, searchY + 11,
                 0xFFE0E3E8, false);
@@ -217,7 +217,7 @@ public final class ClickGuiScreen extends Screen {
         }
         Render2D.popClip(g);
 
-        g.drawString(font, "RIGHT SHIFT  /  ESC", x + PANEL_W - 142, y + PANEL_H - 17,
+        g.drawString(font, "RIGHT SHIFT  /  ESC", x + panelWidth() - 142, y + panelHeight() - 17,
                 0xFF68717D, false);
         Render2D.popTransform(g);
         super.render(g, mouseX, mouseY, partialTick);
@@ -238,7 +238,7 @@ public final class ClickGuiScreen extends Screen {
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
         double mx = event.x(), my = event.y();
         int x = left(), y = top();
-        int editY = y + PANEL_H - 54;
+        int editY = y + panelHeight() - 54;
 
         if (Render2D.hovered(mx, my, x + 12, editY, SIDEBAR_W - 24, 35)) {
             minecraft.setScreen(new HudEditorScreen());
@@ -264,7 +264,7 @@ public final class ClickGuiScreen extends Screen {
             searchFocused = true;
             return true;
         }
-        if (Render2D.hovered(mx, my, x + PANEL_W - 83, searchY, 66, 30)) {
+        if (Render2D.hovered(mx, my, x + panelWidth() - 83, searchY, 66, 30)) {
             LanguageManager.get().toggle();
             refresh();
             return true;

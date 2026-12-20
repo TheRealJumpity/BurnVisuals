@@ -6,6 +6,8 @@ import com.burnvisuals.module.visuals.CrosshairDotModule;
 import com.burnvisuals.module.world.WeatherModule;
 import com.burnvisuals.module.world.ChunkModule;
 import com.burnvisuals.module.world.DimensionModule;
+import com.burnvisuals.module.hud.PotionEffectsModule;
+import com.burnvisuals.module.hud.HeldItemModule;
 import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.render.Render2D;
 
@@ -28,6 +30,8 @@ public final class HudModuleRegistry {
         modules.register(new SpeedModule());
         modules.register(new TotemCounterModule());
         modules.register(new ArmorStatusModule());
+        modules.register(new PotionEffectsModule());
+        modules.register(new HeldItemModule());
         modules.register(new CrosshairDotModule());
         modules.register(new WeatherModule());
         modules.register(new ChunkModule());
@@ -181,6 +185,29 @@ public final class HudModuleRegistry {
         if (ModuleManager.get().get("dimension") instanceof DimensionModule dimension && dimension.enabled()) {
             String value = "Dimension  " + client.level.dimension().location().getPath().replace('_', ' ');
             var pos = HudLayoutManager.get().position("dimension");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("potion_effects") instanceof PotionEffectsModule effects && effects.enabled()) {
+            int count = client.player.getActiveEffects().size();
+            String value = "Effects  " + count + " active";
+            var pos = HudLayoutManager.get().position("potion_effects");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("held_item") instanceof HeldItemModule held && held.enabled()) {
+            var stack = client.player.getMainHandItem();
+            String value = stack.isEmpty() ? "Held Item  Empty" : "Held Item  " + stack.getHoverName().getString();
+            if (!stack.isEmpty() && stack.isDamageableItem()) {
+                int remaining = stack.getMaxDamage() - stack.getDamageValue();
+                int percent = Math.round(remaining * 100f / stack.getMaxDamage());
+                value += "  " + percent + "%";
+            }
+            var pos = HudLayoutManager.get().position("held_item");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);

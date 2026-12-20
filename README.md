@@ -24,9 +24,9 @@ Run `python build_and_zip.py` (or `make_source_zip.bat`) to package the source a
 |---|---|---|
 | 1 | Build system, wrapper, CI, event bus, language engine, theme engine, config manager | Implemented |
 | 2 | Render2D, Render3D, font renderer | Implemented; vanilla GUI renderer, no custom GLSL |
-| 3 | Module/setting foundation, ClickGUI, language toggle, HUD editor preview | Foundation committed; module settings editor added; config UI remains |
-| 4 | HUD and visual/player modules | Watermark, FPS, Coordinates, Direction, Biome, Ping and Speed HUD widgets; persistent draggable layouts; configurable Crosshair Dot visual; Totem Counter and Armor Status HUD widgets; inventory mappings fix and settings editor awaiting CI verification |
-| 5 | World and utility modules, mixins, complete translations | Not implemented |
+| 3 | Module/setting foundation, ClickGUI, language toggle, HUD editor preview | Implemented; module settings editor connected to ClickGUI |
+| 4 | HUD and visual/player modules | Watermark, FPS, Coordinates, Direction, Biome, Ping and Speed HUD widgets; persistent draggable layouts; configurable Crosshair Dot visual; Totem Counter and Armor Status HUD widgets; Implemented; all HUD widgets and Crosshair Dot integrated |
+| 5 | World and utility modules, mixins, complete translations | Started; World Time and Light Level HUD modules added |
 
 ## Safety scope
 

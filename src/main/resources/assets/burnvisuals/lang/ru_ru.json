@@ -43,5 +43,8 @@
   "setting.target_info_distance": "Показывать расстояние",
   "setting.label": "Текст",
   "setting.crosshair_dot_shape": "Форма точки",
-  "setting.crosshair_dot_color": "Цвет точки"
+  "setting.crosshair_dot_color": "Цвет точки",
+  "setting.weather_detail": "Формат погоды",
+  "setting.chunk_vertical": "Показывать высоту чанка",
+  "setting.dimension_format": "Формат измерения"
 }

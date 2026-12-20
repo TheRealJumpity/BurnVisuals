@@ -58,7 +58,14 @@ public final class HudModuleRegistry {
         if (ModuleManager.get().get("crosshair_dot") instanceof CrosshairDotModule dot && dot.enabled()) {
             float centerX = client.getWindow().getGuiScaledWidth() * 0.5f;
             float centerY = client.getWindow().getGuiScaledHeight() * 0.5f;
-            Render2D.circle(graphics, centerX, centerY, dot.radius(), ThemeManager.get().accent1());
+            if (dot.square()) {
+                float size = dot.radius() * 2.0f;
+                Render2D.rect(graphics, Math.round(centerX - dot.radius()),
+                        Math.round(centerY - dot.radius()), Math.round(size), Math.round(size),
+                        ThemeManager.get().accent1());
+            } else {
+                Render2D.circle(graphics, centerX, centerY, dot.radius(), ThemeManager.get().accent1());
+            }
         }
 
 

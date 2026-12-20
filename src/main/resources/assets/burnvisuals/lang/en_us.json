@@ -11,5 +11,9 @@
   "module.fps.desc": "Displays the current client frame rate.",
   "module.coordinates.name": "Coordinates",
   "module.coordinates.desc": "Displays your current block coordinates.",
+  "module.direction.name": "Direction",
+  "module.direction.desc": "Displays the direction you are facing.",
+  "module.biome.name": "Biome",
+  "module.biome.desc": "Displays the biome you are currently in.",
   "setting.label": "Label"
 }

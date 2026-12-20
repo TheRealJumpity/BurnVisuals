@@ -7,6 +7,8 @@
   "category.configs": "Конфигурации",
   "module.watermark.name": "Водяной знак",
   "module.watermark.desc": "Показывает компактную надпись BurnVisuals.",
+  "setting.watermark_background": "Показывать фон",
+  "setting.watermark_accent_bar": "Показывать акцентную полосу",
   "module.fps.name": "FPS",
   "module.fps.desc": "Показывает текущую частоту кадров клиента.",
   "module.fps_graph.name": "График FPS",

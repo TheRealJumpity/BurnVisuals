@@ -36,5 +36,7 @@
   "module.chunk.desc": "Displays the chunk coordinates of your current position.",
   "module.dimension.name": "Dimension",
   "module.dimension.desc": "Displays the dimension you are currently in.",
+  "module.nearby_entities.name": "Nearby Entities",
+  "module.nearby_entities.desc": "Counts living entities within 32 blocks of you.",
   "setting.label": "Label"
 }

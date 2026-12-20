@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Text drawing for every BurnVisuals screen and HUD widget.
@@ -28,7 +28,7 @@ public final class FontRenderer {
     private static final int TEXT_CACHE_LIMIT = 1024;
 
     private static final Style CUSTOM_STYLE = Style.EMPTY.withFont(
-            new FontDescription.Resource(ResourceLocation.fromNamespaceAndPath("burnvisuals", "ui")));
+            new FontDescription.Resource(Identifier.fromNamespaceAndPath("burnvisuals", "ui")));
 
     private static boolean customFont = true;
 

@@ -2,6 +2,7 @@ package com.burnvisuals.module.hud;
 
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.module.ModuleManager;
+import com.burnvisuals.module.visuals.CrosshairDotModule;
 import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.render.Render2D;
 
@@ -22,6 +23,7 @@ public final class HudModuleRegistry {
         modules.register(new BiomeModule());
         modules.register(new PingModule());
         modules.register(new SpeedModule());
+        modules.register(new CrosshairDotModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
@@ -36,6 +38,12 @@ public final class HudModuleRegistry {
         int accent = ThemeManager.get().accent1();
         int text = ThemeManager.get().text();
         int muted = ThemeManager.get().muted();
+
+        if (ModuleManager.get().get("crosshair_dot") instanceof CrosshairDotModule dot && dot.enabled()) {
+            float centerX = client.getWindow().getGuiScaledWidth() * 0.5f;
+            float centerY = client.getWindow().getGuiScaledHeight() * 0.5f;
+            Render2D.circle(graphics, centerX, centerY, dot.radius(), ThemeManager.get().accent1());
+        }
 
 
         if (ModuleManager.get().get("watermark") instanceof WatermarkModule watermark && watermark.enabled()) {

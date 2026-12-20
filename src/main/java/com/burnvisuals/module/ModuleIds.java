@@ -22,6 +22,9 @@ public final class ModuleIds {
     public static final String COORDINATES_HUD = "coordinates_hud";
     public static final String NEAR_PLAYERS = "near_players";
     public static final String NOTIFICATIONS = "notifications";
+    public static final String KEYSTROKES = "keystrokes";
+    public static final String COMPASS = "compass";
+    public static final String INVENTORY_PREVIEW = "inventory_preview";
 
     // ---- Visuals ----
     public static final String FREELOOK = "freelook";

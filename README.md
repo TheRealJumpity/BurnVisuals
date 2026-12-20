@@ -32,6 +32,22 @@ Run `python build_and_zip.py` (or `make_source_zip.bat`) to package the source a
 | 8 | Performance HUD and monitoring | Implemented; rolling FPS graph, live/average/minimum/maximum FPS, average frame time in milliseconds, HUD editor placement, and English/Russian translations |
 | 9 | Visual module polish and customization | In progress; redesigned compact watermark with monogram icon, refined panel, optional background/accent/icon controls, optional dark crosshair-dot outline, and English/Russian settings |
 
+## Visual suite expansion
+
+The current rebuild adds a larger set of usable client features:
+
+- **Input HUD:** live WASD / jump indicators and left/right mouse CPS.
+- **Inventory HUD:** live hotbar item preview, selected-slot highlight and armour row with durability bars.
+- **Compass:** directional strip with optional heading degrees.
+- **Effects HUD:** active effect names, amplifier levels and remaining durations, with configurable row count.
+- **World presentation:** animated, depth-tested jump circles that remain occluded by terrain.
+- **Camera:** configurable zoom on the C key, restoring the user's original FOV when disabled.
+- **Waypoints:** up to 32 named local coordinates, persistent per-config storage and nearest-waypoint distance display.
+- **Visual Studio:** six built-in palettes, animated accent modes, HUD corner styling and GUI scale.
+- **Config manager:** create, save, load and delete local profiles from the ClickGUI.
+
+The HUD editor includes the new draggable widgets. Theme Studio, Configs and Waypoints have dedicated screens. These features are being built and verified in the visual-suite rebuild pull request.
+
 ## Safety scope
 
 BurnVisuals is intended for client-side presentation and quality-of-life features. It does not implement combat automation, reach modification, packet manipulation, or rendering entities through opaque blocks.

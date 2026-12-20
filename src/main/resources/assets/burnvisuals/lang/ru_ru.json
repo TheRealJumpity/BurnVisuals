@@ -19,5 +19,8 @@
   "module.ping.desc": "Показывает задержку соединения с сервером в миллисекундах.",
   "module.speed.name": "Скорость",
   "module.speed.desc": "Показывает горизонтальную скорость движения в метрах в секунду.",
+  "module.crosshair_dot.name": "Точка прицела",
+  "module.crosshair_dot.desc": "Добавляет небольшую акцентную точку в центр стандартного прицела.",
+  "setting.crosshair_dot_radius": "Размер точки",
   "setting.label": "Label"
 }

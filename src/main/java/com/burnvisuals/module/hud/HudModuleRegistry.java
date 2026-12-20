@@ -20,6 +20,7 @@ public final class HudModuleRegistry {
         modules.register(new CoordinatesModule());
         modules.register(new DirectionModule());
         modules.register(new BiomeModule());
+        modules.register(new PingModule());
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("burnvisuals", "custom_hud"),
@@ -75,6 +76,16 @@ public final class HudModuleRegistry {
                     .map(key -> key.location().getPath().replace('_', ' ')).orElse("unknown");
             String value = "Biome  " + biomeName;
             var pos = HudLayoutManager.get().position("biome");
+            int width = client.font.width(value) + 16;
+            Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
+            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+        }
+
+        if (ModuleManager.get().get("ping") instanceof PingModule ping && ping.enabled()) {
+            var info = client.getConnection() == null ? null
+                    : client.getConnection().getPlayerInfo(client.player.getUUID());
+            String value = "Ping  " + (info == null ? "--" : info.getLatency() + " ms");
+            var pos = HudLayoutManager.get().position("ping");
             int width = client.font.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
             graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);

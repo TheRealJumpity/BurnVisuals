@@ -118,7 +118,8 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private float animation(float durationMs) {
-        return Math.min(1.0f, (System.nanoTime() - openedAt) / (durationMs * 1_000_000.0f));
+        float adjustedDuration = durationMs / ThemeManager.get().guiAnimationSpeed();
+        return Math.min(1.0f, (System.nanoTime() - openedAt) / (adjustedDuration * 1_000_000.0f));
     }
 
     @Override

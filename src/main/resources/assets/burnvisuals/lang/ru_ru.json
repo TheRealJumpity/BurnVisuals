@@ -46,5 +46,11 @@
   "setting.crosshair_dot_color": "Цвет точки",
   "setting.weather_detail": "Формат погоды",
   "setting.chunk_vertical": "Показывать высоту чанка",
-  "setting.dimension_format": "Формат измерения"
+  "setting.dimension_format": "Формат измерения",
+  "module.target_ring.name": "Кольцо цели",
+  "module.target_ring.desc": "Показывает настраиваемое кольцо при наведении на сущность.",
+  "setting.target_ring_radius": "Радиус кольца",
+  "setting.target_ring_thickness": "Толщина кольца",
+  "setting.target_ring_color": "Цвет кольца",
+  "setting.target_info_health": "Показывать здоровье цели"
 }

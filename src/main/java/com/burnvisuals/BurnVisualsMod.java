@@ -19,6 +19,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import org.lwjgl.glfw.GLFW;
+import java.util.HashMap;
+import java.util.Map;
 
 /** BurnVisuals client entry point. */
 public final class BurnVisualsMod implements ClientModInitializer {
@@ -26,6 +28,7 @@ public final class BurnVisualsMod implements ClientModInitializer {
     public static final String MOD_NAME = "BurnVisuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
     private static boolean rightShiftWasDown;
+    private static final Map<Integer, Boolean> moduleKeyStates = new HashMap<>();
 
     @Override
     public void onInitializeClient() {
@@ -47,6 +50,15 @@ public final class BurnVisualsMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             events.post(TickEvent.INSTANCE);
             ModuleManager.get().tick();
+
+            for (var module : ModuleManager.get().all()) {
+                int key = module.keyCode();
+                if (key <= 0) continue;
+                boolean down = GLFW.glfwGetKey(client.getWindow().handle(), key) == GLFW.GLFW_PRESS;
+                boolean wasDown = moduleKeyStates.getOrDefault(key, false);
+                if (down && !wasDown && client.screen == null) module.toggle();
+                moduleKeyStates.put(key, down);
+            }
 
             boolean rightShiftDown = GLFW.glfwGetKey(client.getWindow().handle(),
                     GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;

@@ -109,22 +109,30 @@ public final class ConfigScreen extends Screen {
         g.drawString(font, "Save, switch and organize your client setup.", mx, y + 64, 0xFF858F9D, false);
 
         int formY = y + 91;
-        int detailsW = Math.max(160, Math.min(230, mw / 3));
-        int listW = mw - detailsW - 14;
-        Render2D.roundedRect(g, mx, formY, listW, 40, 8, 0xFF1B222B);
-        Render2D.outline(g, mx, formY, listW, 40, 8, 1, 0xFF35404C);
-        g.drawString(font, input.isEmpty() ? "Enter profile name..." : input,
+        boolean compact = mw < 500;
+        int detailsW = compact ? 0 : Math.max(190, Math.min(250, mw / 3));
+        int listW = compact ? mw : mw - detailsW - 14;
+        int inputW = compact ? Math.max(70, listW - 132) : listW;
+        Render2D.roundedRect(g, mx, formY, inputW, 40, 8, 0xFF1B222B);
+        Render2D.outline(g, mx, formY, inputW, 40, 8, 1, 0xFF35404C);
+        g.drawString(font, input.isEmpty() ? "Enter profile name..." : fit(input, inputW - 24),
                 mx + 13, formY + 16, input.isEmpty() ? 0xFF737D8B : 0xFFE8ECF2, false);
-        drawButton(g, mx + listW + 8, formY, 64, 40, "SAVE", true);
-        drawButton(g, mx + listW + 78, formY, Math.max(72, detailsW - 78), 40, "CREATE", false);
+        if (compact) {
+            drawButton(g, mx + inputW + 5, formY, 58, 40, "SAVE", true);
+            drawButton(g, mx + inputW + 68, formY, 59, 40, "NEW", false);
+        } else {
+            drawButton(g, mx + listW + 8, formY, 64, 40, "SAVE", true);
+            drawButton(g, mx + listW + 78, formY, Math.max(72, detailsW - 78), 40, "CREATE", false);
+        }
 
         int sectionY = y + 150;
         g.drawString(font, "SAVED CONFIGURATIONS", mx, sectionY, 0xFF7D8998, false);
         List<String> names = configs();
         int listTop = sectionY + 23;
         int rowH = 55;
-        int visibleRows = Math.max(1, Math.min(7, (y + h - 42 - listTop) / rowH));
-        Render2D.pushClip(g, mx, listTop, listW, y + h - 42 - listTop);
+        int listBottom = compact ? y + h - 88 : y + h - 42;
+        int visibleRows = Math.max(1, Math.min(7, (listBottom - listTop) / rowH));
+        Render2D.pushClip(g, mx, listTop, listW, listBottom - listTop);
         for (int i = scroll; i < names.size() && i < scroll + visibleRows; i++) {
             String name = names.get(i);
             int rowY = listTop + (i - scroll) * rowH;
@@ -145,26 +153,36 @@ public final class ConfigScreen extends Screen {
         }
         Render2D.popClip(g);
 
-        int dx = mx + listW + 14;
-        int dy = sectionY;
-        Render2D.roundedRect(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 0xFF171D25);
-        Render2D.outline(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 1, 0xFF2D3641);
-        g.drawString(font, "SELECTED PROFILE", dx + 14, dy + 16, 0xFF7D8998, false);
-        String shown = selected == null ? "No profile selected" : selected;
-        g.drawString(font, fit(shown, detailsW - 28), dx + 14, dy + 39, 0xFFF0F2F6, false);
-        boolean isActive = selected != null && selected.equals(ConfigManager.get().activeName());
-        Render2D.roundedRect(g, dx + 14, dy + 59, detailsW - 28, 29, 7,
-                isActive ? 0xFF244333 : 0xFF252D37);
-        g.drawCenteredString(font, isActive ? "ACTIVE PROFILE" : "SAVED LOCALLY",
-                dx + detailsW / 2, dy + 69, isActive ? 0xFF80D8A2 : 0xFFB9C2CE);
-
-        int actionY = dy + 112;
-        drawButton(g, dx + 14, actionY, detailsW - 28, 34, "LOAD PROFILE", true);
-        drawButton(g, dx + 14, actionY + 43, detailsW - 28, 34, "SAVE TO PROFILE", false);
-        drawButton(g, dx + 14, actionY + 86, detailsW - 28, 34, "DELETE PROFILE", false);
-        drawButton(g, dx + 14, actionY + 129, detailsW - 28, 34, "OPEN CONFIG FOLDER", false);
-        g.drawString(font, "Profiles are stored locally in .minecraft/burnvisuals/configs",
-                dx + 14, dy + h - (dy - y) - 59, 0xFF687484, false);
+        if (compact) {
+            int actionY = y + h - 73;
+            int gap = 5;
+            int buttonW = Math.max(40, (mw - gap * 3) / 4);
+            drawButton(g, mx, actionY, buttonW, 32, "LOAD", true);
+            drawButton(g, mx + buttonW + gap, actionY, buttonW, 32, "SAVE", false);
+            drawButton(g, mx + (buttonW + gap) * 2, actionY, buttonW, 32, "DEL", false);
+            drawButton(g, mx + (buttonW + gap) * 3, actionY, buttonW, 32, "FOLDER", false);
+        } else {
+            int dx = mx + listW + 14;
+            int dy = sectionY;
+            Render2D.roundedRect(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 0xFF171D25);
+            Render2D.outline(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 1, 0xFF2D3641);
+            g.drawString(font, "SELECTED PROFILE", dx + 14, dy + 16, 0xFF7D8998, false);
+            String shown = selected == null ? "No profile selected" : selected;
+            g.drawString(font, fit(shown, detailsW - 28), dx + 14, dy + 39, 0xFFF0F2F6, false);
+            boolean isActive = selected != null && selected.equals(ConfigManager.get().activeName());
+            Render2D.roundedRect(g, dx + 14, dy + 59, detailsW - 28, 29, 7,
+                    isActive ? 0xFF244333 : 0xFF252D37);
+            g.drawCenteredString(font, isActive ? "ACTIVE PROFILE" : "SAVED LOCALLY",
+                    dx + detailsW / 2, dy + 69, isActive ? 0xFF80D8A2 : 0xFFB9C2CE);
+    
+            int actionY = dy + 112;
+            drawButton(g, dx + 14, actionY, detailsW - 28, 34, "LOAD PROFILE", true);
+            drawButton(g, dx + 14, actionY + 43, detailsW - 28, 34, "SAVE TO PROFILE", false);
+            drawButton(g, dx + 14, actionY + 86, detailsW - 28, 34, "DELETE PROFILE", false);
+            drawButton(g, dx + 14, actionY + 129, detailsW - 28, 34, "OPEN CONFIG FOLDER", false);
+            g.drawString(font, "Profiles are stored locally in .minecraft/burnvisuals/configs",
+                    dx + 14, dy + h - (dy - y) - 59, 0xFF687484, false);
+        }
 
         Render2D.rect(g, mx, y + h - 27, mw, 1, 0xFF2A303A);
         g.drawString(font, "BURNVISUALS  /  CONFIGS", mx, y + h - 17, 0xFF697483, false);
@@ -193,22 +211,34 @@ public final class ConfigScreen extends Screen {
         }
 
         int mx = mainX(), mw = mainW(), formY = y + 91;
-        int detailsW = Math.max(160, Math.min(230, mw / 3));
-        int listW = mw - detailsW - 14;
-        if (Render2D.hovered(event.x(), event.y(), mx, formY, listW, 40)) return true;
-        if (Render2D.hovered(event.x(), event.y(), mx + listW + 8, formY, 64, 40)) {
+        boolean compact = mw < 500;
+        int detailsW = compact ? 0 : Math.max(190, Math.min(250, mw / 3));
+        int listW = compact ? mw : mw - detailsW - 14;
+        int inputW = compact ? Math.max(70, listW - 132) : listW;
+        if (Render2D.hovered(event.x(), event.y(), mx, formY, inputW, 40)) return true;
+        if (compact && Render2D.hovered(event.x(), event.y(), mx + inputW + 5, formY, 58, 40)) {
             String name = input.trim().isEmpty() ? ConfigManager.DEFAULT_NAME : input.trim();
             if (ConfigManager.get().save(name)) selected = name;
             return true;
         }
-        if (Render2D.hovered(event.x(), event.y(), mx + listW + 78, formY, Math.max(72, detailsW - 78), 40)) {
+        if (compact && Render2D.hovered(event.x(), event.y(), mx + inputW + 68, formY, 59, 40)) {
+            if (!input.trim().isEmpty() && ConfigManager.get().create(input.trim())) selected = input.trim();
+            return true;
+        }
+        if (!compact && Render2D.hovered(event.x(), event.y(), mx + listW + 8, formY, 64, 40)) {
+            String name = input.trim().isEmpty() ? ConfigManager.DEFAULT_NAME : input.trim();
+            if (ConfigManager.get().save(name)) selected = name;
+            return true;
+        }
+        if (!compact && Render2D.hovered(event.x(), event.y(), mx + listW + 78, formY, Math.max(72, detailsW - 78), 40)) {
             if (!input.trim().isEmpty() && ConfigManager.get().create(input.trim())) selected = input.trim();
             return true;
         }
 
         int sectionY = y + 150, listTop = sectionY + 23, rowH = 55;
         List<String> names = configs();
-        int visibleRows = Math.max(1, Math.min(7, (y + panelHeight() - 42 - listTop) / rowH));
+        int listBottom = compact ? y + panelHeight() - 88 : y + panelHeight() - 42;
+        int visibleRows = Math.max(1, Math.min(7, (listBottom - listTop) / rowH));
         for (int i = scroll; i < names.size() && i < scroll + visibleRows; i++) {
             int rowY = listTop + (i - scroll) * rowH;
             if (Render2D.hovered(event.x(), event.y(), mx, rowY, listW, 47)) {
@@ -218,24 +248,44 @@ public final class ConfigScreen extends Screen {
             }
         }
 
-        int dx = mx + listW + 14, dy = sectionY;
-        if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 112, detailsW - 28, 34)) {
-            ConfigManager.get().load(selected);
-            return true;
-        }
-        if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 155, detailsW - 28, 34)) {
-            ConfigManager.get().save(selected);
-            return true;
-        }
-        if (selected != null && !selected.equals(ConfigManager.DEFAULT_NAME)
-                && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 198, detailsW - 28, 34)) {
-            ConfigManager.get().delete(selected);
-            selected = ConfigManager.get().activeName();
-            return true;
-        }
-        if (Render2D.hovered(event.x(), event.y(), dx + 14, dy + 241, detailsW - 28, 34)) {
-            ConfigManager.get().openFolder();
-            return true;
+        if (compact) {
+            int actionY = y + panelHeight() - 73;
+            int gap = 5;
+            int buttonW = Math.max(40, (mw - gap * 3) / 4);
+            if (selected != null && Render2D.hovered(event.x(), event.y(), mx, actionY, buttonW, 32)) {
+                ConfigManager.get().load(selected); return true;
+            }
+            if (selected != null && Render2D.hovered(event.x(), event.y(), mx + buttonW + gap, actionY, buttonW, 32)) {
+                ConfigManager.get().save(selected); return true;
+            }
+            if (selected != null && !selected.equals(ConfigManager.DEFAULT_NAME)
+                    && Render2D.hovered(event.x(), event.y(), mx + (buttonW + gap) * 2, actionY, buttonW, 32)) {
+                ConfigManager.get().delete(selected); selected = ConfigManager.get().activeName(); return true;
+            }
+            if (Render2D.hovered(event.x(), event.y(), mx + (buttonW + gap) * 3, actionY, buttonW, 32)) {
+                ConfigManager.get().openFolder(); return true;
+            }
+        } else {
+            int dx = mx + listW + 14, dy = sectionY;
+            if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 112, detailsW - 28, 34)) {
+                ConfigManager.get().load(selected);
+                return true;
+            }
+            if (selected != null && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 155, detailsW - 28, 34)) {
+                ConfigManager.get().save(selected);
+                return true;
+            }
+            if (selected != null && !selected.equals(ConfigManager.DEFAULT_NAME)
+                    && Render2D.hovered(event.x(), event.y(), dx + 14, dy + 198, detailsW - 28, 34)) {
+                ConfigManager.get().delete(selected);
+                selected = ConfigManager.get().activeName();
+                return true;
+            }
+            if (Render2D.hovered(event.x(), event.y(), dx + 14, dy + 241, detailsW - 28, 34)) {
+                ConfigManager.get().openFolder();
+                return true;
+            }
+    
         }
         return super.mouseClicked(event, doubleClick);
     }

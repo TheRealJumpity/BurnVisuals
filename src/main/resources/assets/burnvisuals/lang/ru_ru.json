@@ -9,6 +9,8 @@
   "module.watermark.desc": "Показывает компактную надпись BurnVisuals.",
   "module.fps.name": "FPS",
   "module.fps.desc": "Показывает текущую частоту кадров клиента.",
+  "module.fps_graph.name": "График FPS",
+  "module.fps_graph.desc": "Показывает график недавней частоты кадров клиента.",
   "module.coordinates.name": "Координаты",
   "module.coordinates.desc": "Показывает текущие координаты блока.",
   "module.direction.name": "Направление",

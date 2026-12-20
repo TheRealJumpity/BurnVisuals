@@ -11,6 +11,7 @@ import com.burnvisuals.module.visuals.ZoomModule;
 import com.burnvisuals.module.visuals.PlayerTrailModule;
 import com.burnvisuals.module.visuals.WingsModule;
 import com.burnvisuals.module.visuals.ChinaHatModule;
+import com.burnvisuals.module.visuals.ParticleEffectsModule;
 import com.burnvisuals.render.CosmeticVisualsRenderer;
 import com.burnvisuals.render.JumpCircleRenderer;
 import com.burnvisuals.module.world.WeatherModule;
@@ -58,6 +59,7 @@ public final class HudModuleRegistry {
         modules.register(new PlayerTrailModule());
         modules.register(new WingsModule());
         modules.register(new ChinaHatModule());
+        modules.register(new ParticleEffectsModule());
         CosmeticVisualsRenderer.initialize();
         JumpCircleRenderer.initialize();
         modules.register(new WeatherModule());

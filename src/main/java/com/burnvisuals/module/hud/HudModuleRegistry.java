@@ -1,5 +1,6 @@
 package com.burnvisuals.module.hud;
 
+import com.burnvisuals.render.font.FontRenderer;
 import com.burnvisuals.core.theme.ThemeManager;
 import com.burnvisuals.core.theme.ColorUtils;
 import com.burnvisuals.module.ModuleManager;
@@ -137,7 +138,7 @@ public final class HudModuleRegistry {
             var pos = HudLayoutManager.get().position("watermark");
             boolean showIcon = watermark.icon();
             int textX = pos.x() + (showIcon ? 29 : 10);
-            int width = client.font.width(label) + (showIcon ? 37 : 20);
+            int width = FontRenderer.width(label) + (showIcon ? 37 : 20);
             int height = 24;
             if (watermark.background()) {
                 Render2D.shadow(graphics, pos.x(), pos.y(), width, height, 7, 0.55f);
@@ -153,17 +154,17 @@ public final class HudModuleRegistry {
                 int iconY = pos.y() + 5;
                 Render2D.circle(graphics, iconX + 7, iconY + 7, 7, 0xFF263448);
                 Render2D.circle(graphics, iconX + 7, iconY + 7, 5, accent);
-                graphics.drawString(client.font, "B", iconX + 4, iconY + 3, 0xFFFFFFFF, true);
+                FontRenderer.draw(graphics, "B", iconX + 4, iconY + 3, 0xFFFFFFFF, true);
             }
-            graphics.drawString(client.font, label, textX, pos.y() + 8, text, true);
+            FontRenderer.draw(graphics, label, textX, pos.y() + 8, text, true);
         }
 
         if (ModuleManager.get().get("fps") instanceof FpsModule fps && fps.enabled()) {
             String value = client.getFps() + " FPS";
             var pos = HudLayoutManager.get().position("fps");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 18, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 5, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 5, muted, false);
         }
 
 
@@ -173,11 +174,11 @@ public final class HudModuleRegistry {
             int graphWidth = 160;
             int graphHeight = 48;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), graphWidth, graphHeight, 5, 0xB9151B26);
-            graphics.drawString(client.font, "FPS", pos.x() + 6, pos.y() + 4, muted, false);
-            graphics.drawString(client.font, Integer.toString(client.getFps()), pos.x() + 34, pos.y() + 4, text, false);
-            graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f ms", PERFORMANCE.averageFrameTimeMs()),
+            FontRenderer.draw(graphics, "FPS", pos.x() + 6, pos.y() + 4, muted, false);
+            FontRenderer.draw(graphics, Integer.toString(client.getFps()), pos.x() + 34, pos.y() + 4, text, false);
+            FontRenderer.draw(graphics, String.format(java.util.Locale.ROOT, "%.1f ms", PERFORMANCE.averageFrameTimeMs()),
                     pos.x() + 82, pos.y() + 4, muted, false);
-            graphics.drawString(client.font, "AVG " + PERFORMANCE.averageFps()
+            FontRenderer.draw(graphics, "AVG " + PERFORMANCE.averageFps()
                     + "  MIN " + PERFORMANCE.minimumFps()
                     + "  MAX " + PERFORMANCE.maximumFps(), pos.x() + 6, pos.y() + 17, muted, false);
             for (int index = 0; index < PERFORMANCE.sampleCount(); index++) {
@@ -191,18 +192,18 @@ public final class HudModuleRegistry {
         if (ModuleManager.get().get("coordinates") instanceof CoordinatesModule coordinates && coordinates.enabled()) {
             var player = client.player;
             String value = "XYZ  " + player.getBlockX() + "  " + player.getBlockY() + "  " + player.getBlockZ();
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             var pos = HudLayoutManager.get().position("coordinates");
             int drawY = pos.y() < 0 ? client.getWindow().getGuiScaledHeight() + pos.y() : pos.y();
             Render2D.roundedRect(graphics, pos.x(), drawY, width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, drawY + 6, text, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, drawY + 6, text, false);
         }
         if (ModuleManager.get().get("direction") instanceof DirectionModule direction && direction.enabled()) {
             String value = "Facing  " + client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
             var pos = HudLayoutManager.get().position("direction");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, text, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, text, false);
         }
 
         if (ModuleManager.get().get("biome") instanceof BiomeModule biome && biome.enabled()) {
@@ -211,9 +212,9 @@ public final class HudModuleRegistry {
             String biomeName = biomeKey.replaceAll("^.* / ", "").replace("]", "").replace("minecraft:", "").replace('_', ' ');
             String value = "Biome  " + biomeName;
             var pos = HudLayoutManager.get().position("biome");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("ping") instanceof PingModule ping && ping.enabled()) {
@@ -221,9 +222,9 @@ public final class HudModuleRegistry {
                     : client.getConnection().getPlayerInfo(client.player.getUUID());
             String value = "Ping  " + (info == null ? "--" : info.getLatency() + " ms");
             var pos = HudLayoutManager.get().position("ping");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("speed") instanceof SpeedModule speed && speed.enabled()) {
@@ -231,9 +232,9 @@ public final class HudModuleRegistry {
             double blocksPerSecond = Math.sqrt(movement.x * movement.x + movement.z * movement.z) * 20.0;
             String value = String.format(java.util.Locale.ROOT, "Speed  %.2f m/s", blocksPerSecond);
             var pos = HudLayoutManager.get().position("speed");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("keystrokes") instanceof KeystrokesModule keys && keys.enabled()) {
@@ -276,11 +277,11 @@ public final class HudModuleRegistry {
                 int panelY = 8;
                 Render2D.roundedRect(graphics, panelX, panelY, 180, waypoints.showCoordinates() ? 42 : 28, 7, 0xD9151B26);
                 Render2D.roundedRect(graphics, panelX, panelY + 6, 2, 16, 1, accent);
-                graphics.drawString(client.font, nearest.name(), panelX + 10, panelY + 6, text, false);
-                graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f m away", distance),
+                FontRenderer.draw(graphics, nearest.name(), panelX + 10, panelY + 6, text, false);
+                FontRenderer.draw(graphics, String.format(java.util.Locale.ROOT, "%.1f m away", distance),
                         panelX + 10, panelY + 19, muted, false);
                 if (waypoints.showCoordinates()) {
-                    graphics.drawString(client.font, nearest.x() + "  " + nearest.y() + "  " + nearest.z(),
+                    FontRenderer.draw(graphics, nearest.x() + "  " + nearest.y() + "  " + nearest.z(),
                             panelX + 10, panelY + 30, muted, false);
                 }
             }
@@ -290,11 +291,11 @@ public final class HudModuleRegistry {
             var pos = HudLayoutManager.get().position("cps");
             int cpsX = resolveX(pos, client.getWindow().getGuiScaledWidth());
             String value = "LMB " + CpsModule.leftCps() + "   RMB " + CpsModule.rightCps();
-            int width = client.font.width(value) + 18;
+            int width = FontRenderer.width(value) + 18;
             int drawY = pos.y() < 0 ? client.getWindow().getGuiScaledHeight() + pos.y() : pos.y();
             Render2D.roundedRect(graphics, cpsX, drawY, width, 22, 6, 0xD9151B26);
             Render2D.roundedRect(graphics, cpsX + 6, drawY + 7, 3, 8, 1, accent);
-            graphics.drawString(client.font, value, cpsX + 14, drawY + 7, text, false);
+            FontRenderer.draw(graphics, value, cpsX + 14, drawY + 7, text, false);
         }
 
         if (ModuleManager.get().get("compass") instanceof CompassModule compass && compass.enabled()) {
@@ -305,9 +306,9 @@ public final class HudModuleRegistry {
             int base = Math.floorMod(Math.round(yaw / 45.0f), 8);
             String[] points = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
             Render2D.roundedRect(graphics, compassX, compassY, 180, 42, 7, 0xD9151B26);
-            graphics.drawString(client.font, "COMPASS", compassX + 8, compassY + 5, muted, false);
+            FontRenderer.draw(graphics, "COMPASS", compassX + 8, compassY + 5, muted, false);
             if (compass.showDegrees()) {
-                graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "%.1f°",
+                FontRenderer.draw(graphics, String.format(java.util.Locale.ROOT, "%.1f°",
                         (yaw % 360.0f + 360.0f) % 360.0f), compassX + 132, compassY + 5, text, false);
             }
             Render2D.roundedRect(graphics, compassX + 8, compassY + 18, 164, 1, 1, 0x554B5665);
@@ -373,9 +374,9 @@ public final class HudModuleRegistry {
             if (offhandStack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += offhandStack.getCount();
             String value = "Totems  " + count;
             var pos = HudLayoutManager.get().position("totem_counter");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("armor_status") instanceof ArmorStatusModule armor && armor.enabled()) {
@@ -397,9 +398,9 @@ public final class HudModuleRegistry {
             if (!found) value.append("--");
             String label = value.toString();
             var pos = HudLayoutManager.get().position("armor_status");
-            int width = client.font.width(label) + 16;
+            int width = FontRenderer.width(label) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, label, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, label, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("weather") instanceof WeatherModule weather && weather.enabled()) {
@@ -407,9 +408,9 @@ public final class HudModuleRegistry {
                     : client.level.isRaining() ? "Rain" : (weather.shortLabel() ? "Dry" : "Clear");
             String value = weather.shortLabel() ? state : "Weather  " + state;
             var pos = HudLayoutManager.get().position("weather");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("chunk") instanceof ChunkModule chunk && chunk.enabled()) {
@@ -419,9 +420,9 @@ public final class HudModuleRegistry {
                     ? "Chunk  " + chunkX + ", " + Math.floorDiv(client.player.getBlockY(), 16) + ", " + chunkZ
                     : "Chunk  " + chunkX + ", " + chunkZ;
             var pos = HudLayoutManager.get().position("chunk");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("dimension") instanceof DimensionModule dimension && dimension.enabled()) {
@@ -433,9 +434,9 @@ public final class HudModuleRegistry {
                     ? (dimension.shortName() ? "End" : "The End") : "Custom";
             String value = dimension.shortName() ? dimensionName : "Dimension  " + dimensionName;
             var pos = HudLayoutManager.get().position("dimension");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("potion_effects") instanceof PotionEffectsModule effects && effects.enabled()) {
@@ -450,17 +451,17 @@ public final class HudModuleRegistry {
                         : String.format(java.util.Locale.ROOT, "%d:%02d", ticks / 1200, (ticks / 20) % 60);
                 String value = name + "  " + time;
                 int rowY = pos.y() + row * 23;
-                int width = Math.max(112, client.font.width(value) + 22);
+                int width = Math.max(112, FontRenderer.width(value) + 22);
                 Render2D.roundedRect(graphics, pos.x(), rowY, width, 20, 5, 0xD9151B26);
                 Render2D.roundedRect(graphics, pos.x(), rowY + 5, 2, 10, 1, accent);
-                graphics.drawString(client.font, name, pos.x() + 8, rowY + 6, text, false);
-                graphics.drawString(client.font, time, pos.x() + width - client.font.width(time) - 8,
+                FontRenderer.draw(graphics, name, pos.x() + 8, rowY + 6, text, false);
+                FontRenderer.draw(graphics, time, pos.x() + width - FontRenderer.width(time) - 8,
                         rowY + 6, muted, false);
                 row++;
             }
             if (row == 0) {
                 Render2D.roundedRect(graphics, pos.x(), pos.y(), 120, 20, 5, 0xD9151B26);
-                graphics.drawString(client.font, "No active effects", pos.x() + 8, pos.y() + 6, muted, false);
+                FontRenderer.draw(graphics, "No active effects", pos.x() + 8, pos.y() + 6, muted, false);
             }
         }
 
@@ -473,9 +474,9 @@ public final class HudModuleRegistry {
                 value += "  " + percent + "%";
             }
             var pos = HudLayoutManager.get().position("held_item");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("nearby_entities") instanceof NearbyEntitiesModule nearby && nearby.enabled()) {
@@ -486,9 +487,9 @@ public final class HudModuleRegistry {
             ).size();
             String value = "Nearby  " + count;
             var pos = HudLayoutManager.get().position("nearby_entities");
-            int width = client.font.width(value) + 16;
+            int width = FontRenderer.width(value) + 16;
             Render2D.roundedRect(graphics, pos.x(), pos.y(), width, 20, 5, 0xB9151B26);
-            graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 6, muted, false);
+            FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 6, muted, false);
         }
 
         if (ModuleManager.get().get("target_info") instanceof TargetInfoModule target && target.enabled()) {
@@ -504,10 +505,10 @@ public final class HudModuleRegistry {
                 }
                 String value = label.toString();
                 var pos = HudLayoutManager.get().position("target_info");
-                int width = Math.max(120, client.font.width(value) + 16);
+                int width = Math.max(120, FontRenderer.width(value) + 16);
                 int panelHeight = target.showHealth() && entity instanceof net.minecraft.world.entity.LivingEntity ? 26 : 20;
                 Render2D.roundedRect(graphics, pos.x(), pos.y(), width, panelHeight, 5, 0xB9151B26);
-                graphics.drawString(client.font, value, pos.x() + 8, pos.y() + 5, text, false);
+                FontRenderer.draw(graphics, value, pos.x() + 8, pos.y() + 5, text, false);
                 if (target.showHealth() && entity instanceof net.minecraft.world.entity.LivingEntity living) {
                     float health = Math.max(0f, Math.min(1f, living.getHealth() / Math.max(1f, living.getMaxHealth())));
                     Render2D.roundedRect(graphics, pos.x() + 8, pos.y() + 19, width - 16, 3, 1, 0x80333333);
@@ -530,14 +531,14 @@ public final class HudModuleRegistry {
                 int rowY = cardY + shown * 30;
                 Render2D.roundedRect(graphics, cardX, rowY, 138, 25, 6, 0xD9151922);
                 Render2D.roundedRect(graphics, cardX, rowY, 2, 25, 1, accent);
-                graphics.drawString(client.font, name, cardX + 9, rowY + 4, text, false);
+                FontRenderer.draw(graphics, name, cardX + 9, rowY + 4, text, false);
                 if (players.showHealth()) {
                     float health = Math.max(0f, Math.min(1f, other.getHealth() / Math.max(1f, other.getMaxHealth())));
-                    graphics.drawString(client.font, detail + "  " + Math.round(other.getHealth()) + " HP", cardX + 9, rowY + 14, muted, false);
+                    FontRenderer.draw(graphics, detail + "  " + Math.round(other.getHealth()) + " HP", cardX + 9, rowY + 14, muted, false);
                     Render2D.roundedRect(graphics, cardX + 91, rowY + 18, 38, 3, 1, 0xFF303640);
                     Render2D.roundedRect(graphics, cardX + 91, rowY + 18, 38 * health, 3, 1, health > 0.5f ? 0xFF55D68B : 0xFFFFB35C);
                 } else {
-                    graphics.drawString(client.font, detail, cardX + 9, rowY + 14, muted, false);
+                    FontRenderer.draw(graphics, detail, cardX + 9, rowY + 14, muted, false);
                 }
                 shown++;
             }

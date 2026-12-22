@@ -18,6 +18,11 @@ import net.minecraft.client.gui.screens.Screen;
 public class BurnClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1280, 720);
+            mc.options.guiScale().set(2);
+        });
+        context.waitTicks(10);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
             context.waitTicks(40);

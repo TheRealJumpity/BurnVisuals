@@ -49,7 +49,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa libxrender1 libxtst6 libxi6 libxrandr2 libxcursor1 libxinerama1 libopenal1 > /dev/null
-          xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 ./gradlew runClientGameTest --stacktrace --no-daemon
+          xvfb-run -a -s "-screen 0 1920x1080x24" env LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 ./gradlew runClientGameTest --stacktrace --no-daemon
         env:
           JAVA_TOOL_OPTIONS: -Dfabric.client.gametest.disableNetworkSynchronizer=true
 
@@ -63,7 +63,7 @@ jobs:
           echo "=== GAMELOG-END"
           for f in $(find build -name '*.png' -path '*screenshots*' | sort); do
             echo "=== PNG $f"
-            base64 -w 160 "$f"
+            if command -v convert >/dev/null; then convert "$f" -quality 88 jpg:- | base64 -w 160; else base64 -w 160 "$f"; fi
             echo "=== ENDPNG"
           done
 

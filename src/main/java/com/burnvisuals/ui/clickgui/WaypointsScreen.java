@@ -1,5 +1,6 @@
 package com.burnvisuals.ui.clickgui;
 
+import com.burnvisuals.render.font.FontRenderer;
 import java.util.List;
 import java.util.Locale;
 
@@ -52,11 +53,11 @@ public final class WaypointsScreen extends Screen {
                 ThemeManager.get().accent1(), ThemeManager.get().accent2());
         g.drawCenteredString(font, "B", x + 37, y + 33, 0xFF17191E);
         if (w > 130) {
-            g.drawString(font, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
-            g.drawString(font, "MARK MANAGER", x + 66, y + 39, 0xFF737D8B, false);
+            FontRenderer.draw(g, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
+            FontRenderer.draw(g, "MARK MANAGER", x + 66, y + 39, 0xFF737D8B, false);
         }
         Render2D.rect(g, x + 15, y + 72, w - 30, 1, 0xFF2B313A);
-        if (h > 300) g.drawString(font, "WORKSPACE", x + 19, y + 88, 0xFF737D8B, false);
+        if (h > 300) FontRenderer.draw(g, "WORKSPACE", x + 19, y + 88, 0xFF737D8B, false);
         int navGap = Math.min(w > 130 ? 49 : 43, Math.max(34, (h - 250) / 4));
         for (int i = 0; i < NAV.length; i++) {
             int rowY = y + 108 + i * navGap;
@@ -78,15 +79,15 @@ public final class WaypointsScreen extends Screen {
                 String label = NAV[i] == Category.WORLD ? "Marks" :
                         NAV[i] == Category.CONFIGS ? "Configs" :
                                 NAV[i].translationKey().replace("category.", "").toUpperCase(Locale.ROOT);
-                g.drawString(font, label, x + 56, rowY + 14,
+                FontRenderer.draw(g, label, x + 56, rowY + 14,
                         active ? 0xFFFFC09A : 0xFFB7BEC8, false);
             }
         }
         if (h > 430) {
             int footer = y + h - 66;
             Render2D.rect(g, x + 15, footer, w - 30, 1, 0xFF2B313A);
-            g.drawString(font, "LOCAL MARKS", x + 19, footer + 10, 0xFF737D8B, false);
-            g.drawString(font, WaypointManager.get().all().size() + " / 32 SAVED",
+            FontRenderer.draw(g, "LOCAL MARKS", x + 19, footer + 10, 0xFF737D8B, false);
+            FontRenderer.draw(g, WaypointManager.get().all().size() + " / 32 SAVED",
                     x + 19, footer + 28, 0xFF80D8A2, false);
         }
     }
@@ -113,9 +114,9 @@ public final class WaypointsScreen extends Screen {
         Render2D.roundedGradientH(g, x + sw + 18, y + 2, w - sw - 36, 2, 1,
                 accent, ThemeManager.get().accent2());
 
-        g.drawString(font, "LOCATION LIBRARY", mx, y + 24, 0xFF737D8B, false);
-        g.drawString(font, "Marks & Waypoints", mx, y + 44, 0xFFF3F5F8, false);
-        g.drawString(font, "Save coordinates and track your nearest saved location.",
+        FontRenderer.draw(g, "LOCATION LIBRARY", mx, y + 24, 0xFF737D8B, false);
+        FontRenderer.draw(g, "Marks & Waypoints", mx, y + 44, 0xFFF3F5F8, false);
+        FontRenderer.draw(g, "Save coordinates and track your nearest saved location.",
                 mx, y + 64, 0xFF858F9D, false);
 
         int formY = y + 91;
@@ -123,11 +124,11 @@ public final class WaypointsScreen extends Screen {
         int saveW = small ? listW - inputW - 6 : 140;
         Render2D.roundedRect(g, mx, formY, inputW, 40, 8, 0xFF1B222B);
         Render2D.outline(g, mx, formY, inputW, 40, 8, 1, 0xFF35404C);
-        g.drawString(font, input, mx + 13, formY + 16, 0xFFE8ECF2, false);
+        FontRenderer.draw(g, input, mx + 13, formY + 16, 0xFFE8ECF2, false);
         button(g, mx + inputW + 6, formY, saveW, 40, "SAVE CURRENT", true);
 
         int sectionY = y + 150;
-        g.drawString(font, "SAVED MARKS  (" + WaypointManager.get().all().size() + "/32)",
+        FontRenderer.draw(g, "SAVED MARKS  (" + WaypointManager.get().all().size() + "/32)",
                 mx, sectionY, 0xFF7D8998, false);
         List<WaypointManager.Waypoint> points = WaypointManager.get().all();
         int listY = listTop();
@@ -139,12 +140,12 @@ public final class WaypointsScreen extends Screen {
             Render2D.roundedRect(g, mx, py, listW, 48, 8, chosen ? 0xFF30251F : 0xFF1B222B);
             Render2D.outline(g, mx, py, listW, 48, 8, 1, chosen ? 0xFF8B4A27 : 0xFF2C3540);
             if (chosen) Render2D.roundedRect(g, mx + 1, py + 8, 3, 32, 2, accent);
-            g.drawString(font, point.name(), mx + 14, py + 9, 0xFFE8ECF2, false);
-            g.drawString(font, point.x() + "  " + point.y() + "  " + point.z(),
+            FontRenderer.draw(g, point.name(), mx + 14, py + 9, 0xFFE8ECF2, false);
+            FontRenderer.draw(g, point.x() + "  " + point.y() + "  " + point.z(),
                     mx + 14, py + 27, 0xFF9AA5B3, false);
             if (!small) {
                 String dimension = point.dimension().replace("minecraft:", "").toUpperCase(Locale.ROOT);
-                g.drawString(font, dimension, mx + listW - 104, py + 17, 0xFF737D8B, false);
+                FontRenderer.draw(g, dimension, mx + listW - 104, py + 17, 0xFF737D8B, false);
             }
         }
         Render2D.popClip(g);
@@ -163,17 +164,17 @@ public final class WaypointsScreen extends Screen {
             int dh = h - (dy - y) - 43;
             Render2D.roundedRect(g, dx, dy, detailsW, dh, 10, 0xFF171D25);
             Render2D.outline(g, dx, dy, detailsW, dh, 10, 1, 0xFF2D3641);
-            g.drawString(font, "MARK DETAILS", dx + 14, dy + 16, 0xFF7D8998, false);
+            FontRenderer.draw(g, "MARK DETAILS", dx + 14, dy + 16, 0xFF7D8998, false);
             WaypointManager.Waypoint point = points.stream()
                     .filter(p -> p.name().equals(selected)).findFirst().orElse(null);
             if (point == null) {
-                g.drawString(font, "Select a saved mark", dx + 14, dy + 45, 0xFFADB6C2, false);
-                g.drawString(font, "to inspect its details.", dx + 14, dy + 61, 0xFF778392, false);
+                FontRenderer.draw(g, "Select a saved mark", dx + 14, dy + 45, 0xFFADB6C2, false);
+                FontRenderer.draw(g, "to inspect its details.", dx + 14, dy + 61, 0xFF778392, false);
             } else {
-                g.drawString(font, point.name(), dx + 14, dy + 43, 0xFFF0F2F6, false);
-                g.drawString(font, "X  " + point.x() + "   Y  " + point.y() + "   Z  " + point.z(),
+                FontRenderer.draw(g, point.name(), dx + 14, dy + 43, 0xFFF0F2F6, false);
+                FontRenderer.draw(g, "X  " + point.x() + "   Y  " + point.y() + "   Z  " + point.z(),
                         dx + 14, dy + 65, 0xFFB8C1CC, false);
-                g.drawString(font, point.dimension().replace("minecraft:", ""),
+                FontRenderer.draw(g, point.dimension().replace("minecraft:", ""),
                         dx + 14, dy + 84, 0xFF7D8998, false);
                 Minecraft client = Minecraft.getInstance();
                 if (client.player != null && client.level != null
@@ -181,7 +182,7 @@ public final class WaypointsScreen extends Screen {
                     double distance = Math.sqrt(Math.pow(point.x() + 0.5 - client.player.getX(), 2)
                             + Math.pow(point.y() - client.player.getY(), 2)
                             + Math.pow(point.z() + 0.5 - client.player.getZ(), 2));
-                    g.drawString(font, String.format(Locale.ROOT, "%.1f blocks away", distance),
+                    FontRenderer.draw(g, String.format(Locale.ROOT, "%.1f blocks away", distance),
                             dx + 14, dy + 107, accent, false);
                 }
             }
@@ -191,13 +192,13 @@ public final class WaypointsScreen extends Screen {
                     && ModuleManager.get().get("waypoints").enabled();
             button(g, dx + 14, actionY + 43, detailsW - 28, 34,
                     hudOn ? "WAYPOINT HUD: ON" : "WAYPOINT HUD: OFF", hudOn);
-            g.drawString(font, "Marks are stored locally on this client.", dx + 14,
+            FontRenderer.draw(g, "Marks are stored locally on this client.", dx + 14,
                     dy + dh - 24, 0xFF687484, false);
         }
 
         Render2D.rect(g, mx, y + h - 27, mw, 1, 0xFF2A303A);
-        g.drawString(font, "BURNVISUALS  /  MARKS", mx, y + h - 17, 0xFF697483, false);
-        g.drawString(font, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
+        FontRenderer.draw(g, "BURNVISUALS  /  MARKS", mx, y + h - 17, 0xFF697483, false);
+        FontRenderer.draw(g, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 

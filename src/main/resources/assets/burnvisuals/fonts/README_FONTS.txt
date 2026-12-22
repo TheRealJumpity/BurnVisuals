@@ -1,7 +1,7 @@
 BurnVisuals fonts
 =================
 
-The UI font is "Inter" (SIL Open Font License 1.1, see assets/burnvisuals/font/OFL.txt),
+The UI font is "Inter" (SIL Open Font License 1.1, see licenses/Inter-OFL.txt),
 a clean sans-serif close to the system UI fonts of modern desktop clients. It contains
 Basic Latin and the full Cyrillic block, so Russian text renders correctly.
 

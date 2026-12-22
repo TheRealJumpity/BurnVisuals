@@ -1,5 +1,6 @@
 package com.burnvisuals.ui.hudeditor;
 
+import com.burnvisuals.render.font.FontRenderer;
 import com.burnvisuals.core.config.HudLayoutManager;
 import com.burnvisuals.core.config.ConfigManager;
 import com.burnvisuals.render.Render2D;
@@ -38,12 +39,12 @@ public final class HudEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x99000000);
-        g.drawString(font, "HUD EDITOR", 14, 14, 0xFFF2F4F8, false);
-        g.drawString(font, "Drag widgets | Scroll / +/-: resize HUD (" + Math.round(HudLayoutManager.get().hudScale() * 100) + "%) | G: grid snap | ESC: save", 14, 30, 0xFF9AA6B7, false);
+        FontRenderer.draw(g, "HUD EDITOR", 14, 14, 0xFFF2F4F8, false);
+        FontRenderer.draw(g, "Drag widgets | Scroll / +/-: resize HUD (" + Math.round(HudLayoutManager.get().hudScale() * 100) + "%) | G: grid snap | ESC: save", 14, 30, 0xFF9AA6B7, false);
         int resetX = width - 126;
         Render2D.roundedRect(g, resetX, 10, 112, 24, 6, 0xFF263341);
         Render2D.outline(g, resetX, 10, 112, 24, 6, 1, 0xFF55D6C2);
-        g.drawString(font, "RESET LAYOUT", resetX + 12, 18, 0xFFF4F6FA, false);
+        FontRenderer.draw(g, "RESET LAYOUT", resetX + 12, 18, 0xFFF4F6FA, false);
 
         float scale = HudLayoutManager.get().hudScale();
         Render2D.pushScale(g, width * 0.5f, height * 0.5f, scale);
@@ -52,7 +53,7 @@ public final class HudEditorScreen extends Screen {
             int py = drawY(IDS[i]);
             Render2D.roundedRect(g, px, py, WIDTHS[i], HEIGHT, 7, 0xE51A202B);
             Render2D.outline(g, px, py, WIDTHS[i], HEIGHT, 7, 1, 0xFF55D6C2);
-            g.drawString(font, LABELS[i], px + 10, py + 8, 0xFFF4F6FA, false);
+            FontRenderer.draw(g, LABELS[i], px + 10, py + 8, 0xFFF4F6FA, false);
         }
         Render2D.popTransform(g);
         super.render(g, mouseX, mouseY, partialTick);

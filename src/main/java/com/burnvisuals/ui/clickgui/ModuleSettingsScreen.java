@@ -1,5 +1,6 @@
 package com.burnvisuals.ui.clickgui;
 
+import com.burnvisuals.render.font.FontRenderer;
 import com.burnvisuals.core.config.ConfigManager;
 import com.burnvisuals.core.lang.LanguageManager;
 import com.burnvisuals.core.theme.ColorUtils;
@@ -64,7 +65,7 @@ public final class ModuleSettingsScreen extends Screen {
 
     private String fit(String value, int maxWidth) {
         String result = value;
-        while (!result.isEmpty() && font.width(result) > maxWidth)
+        while (!result.isEmpty() && FontRenderer.width(result) > maxWidth)
             result = result.substring(0, result.length() - 1);
         return result;
     }
@@ -79,28 +80,28 @@ public final class ModuleSettingsScreen extends Screen {
         Render2D.outline(g, x, y, w, h, 14, 1, 0xFF303844);
         Render2D.roundedGradientH(g, x + 16, y + 2, w - 32, 2, 1, accent, 0xFFFFA16D);
 
-        g.drawString(font, "MODULE INSPECTOR", x + 22, y + 18, 0xFF7C8795, false);
-        g.drawString(font, fit(module.displayName(), w - 230), x + 22, y + 39, 0xFFF2F4F7, false);
-        g.drawString(font, fit(module.description(), w - 230), x + 22, y + 58, 0xFF8C97A5, false);
+        FontRenderer.draw(g, "MODULE INSPECTOR", x + 22, y + 18, 0xFF7C8795, false);
+        FontRenderer.draw(g, fit(module.displayName(), w - 230), x + 22, y + 39, 0xFFF2F4F7, false);
+        FontRenderer.draw(g, fit(module.description(), w - 230), x + 22, y + 58, 0xFF8C97A5, false);
 
         int statusX = x + w - 132;
         Render2D.roundedRect(g, statusX, y + 31, 108, 29, 7,
                 module.enabled() ? ColorUtils.mulAlpha(accent, 0.22f) : 0xFF252C35);
         Render2D.circle(g, statusX + 12, y + 45, 3, module.enabled() ? 0xFF78D69A : 0xFF778291);
-        g.drawString(font, module.enabled() ? "ENABLED" : "DISABLED", statusX + 22, y + 41,
+        FontRenderer.draw(g, module.enabled() ? "ENABLED" : "DISABLED", statusX + 22, y + 41,
                 module.enabled() ? 0xFFFFC09A : 0xFFB5BEC9, false);
 
         Render2D.rect(g, x + 18, y + 83, w - 36, 1, 0xFF2A323D);
-        g.drawString(font, "SETTINGS", x + 22, y + 96, 0xFF7D8998, false);
+        FontRenderer.draw(g, "SETTINGS", x + 22, y + 96, 0xFF7D8998, false);
         Render2D.pushClip(g, x + 14, listTop(), w - 28, Math.max(1, listBottom() - listTop()));
         int rowY = listTop() - scroll;
         int index = 0;
         for (Setting<?> setting : module.settings()) {
             if (rowY + 46 >= listTop() && rowY <= listBottom()) {
                 Render2D.roundedRect(g, x + 18, rowY, w - 36, 46, 8, 0xFF1B222B);
-                g.drawString(font, fit(LanguageManager.get().tr(setting.translationKey()), w - 210),
+                FontRenderer.draw(g, fit(LanguageManager.get().tr(setting.translationKey()), w - 210),
                         x + 30, rowY + 9, 0xFFE6EAF0, false);
-                g.drawString(font, setting.id().toUpperCase(java.util.Locale.ROOT).replace('_', ' '),
+                FontRenderer.draw(g, setting.id().toUpperCase(java.util.Locale.ROOT).replace('_', ' '),
                         x + 30, rowY + 26, 0xFF687484, false);
 
                 int controlX = x + w - 194;
@@ -109,7 +110,7 @@ public final class ModuleSettingsScreen extends Screen {
                     String value = number.get() == Math.rint(number.get())
                             ? Long.toString(Math.round(number.get()))
                             : String.format(java.util.Locale.ROOT, "%.2f", number.get());
-                    g.drawString(font, value, controlX, rowY + 9, accent, false);
+                    FontRenderer.draw(g, value, controlX, rowY + 9, accent, false);
                     int barX = controlX, barY = rowY + 29, barW = 110;
                     Render2D.roundedRect(g, barX, barY, barW, 5, 3, 0xFF343D49);
                     float progress = (float) ((number.get() - number.min()) / (number.max() - number.min()));
@@ -127,7 +128,7 @@ public final class ModuleSettingsScreen extends Screen {
                     Render2D.roundedRect(g, controlX + 60, rowY + 9, 104, 28, 6, 0xFF303A46);
                     g.drawCenteredString(font, fit(mode.get(), 90), controlX + 112, rowY + 19, accent);
                 } else if (setting instanceof Setting.TextValue text) {
-                    g.drawString(font, fit(text.get(), 158), controlX, rowY + 18, accent, false);
+                    FontRenderer.draw(g, fit(text.get(), 158), controlX, rowY + 18, accent, false);
                 } else if (setting instanceof Setting.ColorValue color) {
                     Render2D.roundedRect(g, controlX + 130, rowY + 10, 32, 26, 6, color.get());
                     Render2D.outline(g, controlX + 130, rowY + 10, 32, 26, 6, 1, 0xFFCBD2DB);
@@ -137,27 +138,27 @@ public final class ModuleSettingsScreen extends Screen {
             index++;
         }
         if (module.settings().isEmpty()) {
-            g.drawString(font, "This module has no extra settings.", x + 30, listTop() + 18, 0xFF8994A2, false);
+            FontRenderer.draw(g, "This module has no extra settings.", x + 30, listTop() + 18, 0xFF8994A2, false);
         }
         Render2D.popClip(g);
 
         int by = bindTop();
         Render2D.rect(g, x + 18, by - 8, w - 36, 1, 0xFF2A323D);
-        g.drawString(font, "KEYBIND", x + 22, by + 3, 0xFF7D8998, false);
+        FontRenderer.draw(g, "KEYBIND", x + 22, by + 3, 0xFF7D8998, false);
         int bindX = x + 22, bindW = w - 44;
         Render2D.roundedRect(g, bindX, by + 21, bindW, 34, 7,
                 listeningForKey ? 0xFF293D4A : 0xFF202832);
-        g.drawString(font, "TOGGLE KEY", bindX + 12, by + 33, 0xFFB8C0CD, false);
+        FontRenderer.draw(g, "TOGGLE KEY", bindX + 12, by + 33, 0xFFB8C0CD, false);
         String bindLabel = listeningForKey ? "PRESS A KEY..." : keyName(module.keyCode());
-        g.drawString(font, bindLabel, x + w - 208, by + 33,
+        FontRenderer.draw(g, bindLabel, x + w - 208, by + 33,
                 listeningForKey ? accent : 0xFFE9EDF4, false);
         Render2D.roundedRect(g, x + w - 91, by + 25, 56, 26, 5, 0xFF303B48);
         g.drawCenteredString(font, "RESET", x + w - 63, by + 34, 0xFFE8ECF2);
         int shared = sharedBindingCount();
-        g.drawString(font, shared == 0 ? "BACKSPACE CLEARS THE BIND"
+        FontRenderer.draw(g, shared == 0 ? "BACKSPACE CLEARS THE BIND"
                 : "SHARED WITH " + shared + " OTHER MODULE(S)", x + 23, y + h - 13,
                 shared == 0 ? 0xFF697687 : 0xFFFFB86B, false);
-        g.drawString(font, "ESC  BACK", x + w - 88, y + h - 13, 0xFF697687, false);
+        FontRenderer.draw(g, "ESC  BACK", x + w - 88, y + h - 13, 0xFF697687, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 

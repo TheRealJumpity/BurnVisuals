@@ -1,5 +1,6 @@
 package com.burnvisuals.ui.clickgui;
 
+import com.burnvisuals.render.font.FontRenderer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -87,9 +88,9 @@ public final class ClickGuiScreen extends Screen {
 
     private String fitted(String value, int maxWidth) {
         if (maxWidth <= 0) return "";
-        if (font.width(value) <= maxWidth) return value;
+        if (FontRenderer.width(value) <= maxWidth) return value;
         String result = value;
-        while (!result.isEmpty() && font.width(result + "...") > maxWidth)
+        while (!result.isEmpty() && FontRenderer.width(result + "...") > maxWidth)
             result = result.substring(0, result.length() - 1);
         return result.isEmpty() ? "" : result + "...";
     }
@@ -123,11 +124,11 @@ public final class ClickGuiScreen extends Screen {
         Render2D.roundedGradientH(g, x + 18, y + 20, 38, 38, 10, accent, 0xFFFFA16D);
         g.drawCenteredString(font, "B", x + 37, y + 33, 0xFF17191E);
         if (sw > 130) {
-            g.drawString(font, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
-            g.drawString(font, "CLIENT FRAMEWORK", x + 66, y + 39, 0xFF737D8B, false);
+            FontRenderer.draw(g, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
+            FontRenderer.draw(g, "CLIENT FRAMEWORK", x + 66, y + 39, 0xFF737D8B, false);
         }
         Render2D.rect(g, x + 15, y + 72, sw - 30, 1, 0xFF2B313A);
-        g.drawString(font, "LIBRARY", x + 19, y + 88, 0xFF737D8B, false);
+        FontRenderer.draw(g, "LIBRARY", x + 19, y + 88, 0xFF737D8B, false);
 
         int gap = Math.min(sw > 130 ? 49 : 43, Math.max(34, (ph - 250) / 4));
         for (int i = 0; i < NAV.length; i++) {
@@ -147,19 +148,19 @@ public final class ClickGuiScreen extends Screen {
             g.drawCenteredString(font, code(item), x + 32, rowY + 14,
                     selected ? 0xFFFFC09A : 0xFF929BA8);
             if (sw > 130) {
-                g.drawString(font, LanguageManager.get().tr(item.translationKey()),
+                FontRenderer.draw(g, LanguageManager.get().tr(item.translationKey()),
                         x + 56, rowY + 14, selected ? 0xFFFFC09A : 0xFFB7BEC8, false);
                 int count = item == Category.THEME || item == Category.CONFIGS
                         ? 0 : ModuleManager.get().byCategory(item).size();
-                if (count > 0) g.drawString(font, Integer.toString(count),
-                        x + sw - 29 - font.width(Integer.toString(count)), rowY + 14, 0xFF687382, false);
+                if (count > 0) FontRenderer.draw(g, Integer.toString(count),
+                        x + sw - 29 - FontRenderer.width(Integer.toString(count)), rowY + 14, 0xFF687382, false);
             }
         }
 
         int footerY = y + ph - 91;
         if (ph >= 430) {
             Render2D.rect(g, x + 15, footerY, sw - 30, 1, 0xFF2B313A);
-            g.drawString(font, "QUICK TOOLS", x + 19, footerY + 9, 0xFF737D8B, false);
+            FontRenderer.draw(g, "QUICK TOOLS", x + 19, footerY + 9, 0xFF737D8B, false);
             drawRailButton(g, x + 12, footerY + 26, sw - 24, 27, "HUD EDITOR", "LAY", accent);
             drawRailButton(g, x + 12, footerY + 58, sw - 24, 27, "WAYPOINTS", "WPT", accent);
         }
@@ -169,7 +170,7 @@ public final class ClickGuiScreen extends Screen {
         Render2D.roundedRect(g, x, y, w, h, 6, 0xFF202630);
         Render2D.roundedRect(g, x + 6, y + 5, 27, h - 10, 4, 0xFF38271F);
         g.drawCenteredString(font, icon, x + 19, y + 10, 0xFFFFB68A);
-        if (w > 115) g.drawString(font, label, x + 40, y + 10, 0xFFDDE2E9, false);
+        if (w > 115) FontRenderer.draw(g, label, x + 40, y + 10, 0xFFDDE2E9, false);
     }
 
     @Override
@@ -191,9 +192,9 @@ public final class ClickGuiScreen extends Screen {
                 ColorUtils.mulAlpha(accent, pulse), ColorUtils.mulAlpha(0xFFFFA16D, pulse));
 
         // Main title and live module statistics.
-        g.drawString(font, "MODULE CONTROL", cx, y + 23, 0xFF737D8B, false);
-        g.drawString(font, LanguageManager.get().tr(category.translationKey()), cx, y + 42, 0xFFF3F5F8, false);
-        g.drawString(font, "Configure your client, one module at a time.", cx, y + 61, 0xFF858F9D, false);
+        FontRenderer.draw(g, "MODULE CONTROL", cx, y + 23, 0xFF737D8B, false);
+        FontRenderer.draw(g, LanguageManager.get().tr(category.translationKey()), cx, y + 42, 0xFFF3F5F8, false);
+        FontRenderer.draw(g, "Configure your client, one module at a time.", cx, y + 61, 0xFF858F9D, false);
 
         int enabled = 0;
         int total = ModuleManager.get().byCategory(category).size();
@@ -203,10 +204,10 @@ public final class ClickGuiScreen extends Screen {
         int chipX = x + pw - 18 - chipW;
         Render2D.roundedRect(g, chipX, chipY, chipW, 27, 7, 0xFF20262F);
         Render2D.circle(g, chipX + 11, chipY + 13, 3, enabled > 0 ? 0xFF72D69A : 0xFF727C89);
-        g.drawString(font, enabled + " ACTIVE", chipX + 20, chipY + 10, 0xFFDDE2E9, false);
+        FontRenderer.draw(g, enabled + " ACTIVE", chipX + 20, chipY + 10, 0xFFDDE2E9, false);
         chipX -= 98;
         Render2D.roundedRect(g, chipX, chipY, 88, 27, 7, 0xFF20262F);
-        g.drawString(font, total + " MODULES", chipX + 10, chipY + 10, 0xFFADB6C2, false);
+        FontRenderer.draw(g, total + " MODULES", chipX + 10, chipY + 10, 0xFFADB6C2, false);
 
         // Search and quick actions.
         int searchY = y + 91;
@@ -216,7 +217,7 @@ public final class ClickGuiScreen extends Screen {
         Render2D.circle(g, cx + 15, searchY + 16, 4, 0xFF8993A1);
         Render2D.circle(g, cx + 15, searchY + 16, 2, 0xFF1A2028);
         Render2D.line(g, cx + 18, searchY + 19, cx + 21, searchY + 22, 0xFF8993A1);
-        g.drawString(font, search.isEmpty() ? "Search modules..." : fitted(search, searchW - 38),
+        FontRenderer.draw(g, search.isEmpty() ? "Search modules..." : fitted(search, searchW - 38),
                 cx + 29, searchY + 14, search.isEmpty() ? 0xFF737D8B : 0xFFE7EAF0, false);
         int resetX = cx + cw - 139;
         Render2D.roundedRect(g, resetX, searchY, 64, 36, 8, 0xFF242B35);
@@ -224,19 +225,19 @@ public final class ClickGuiScreen extends Screen {
         int themeX = cx + cw - 67;
         Render2D.roundedRect(g, themeX, searchY, 67, 36, 8, 0xFF242B35);
         Render2D.roundedGradientH(g, themeX + 10, searchY + 10, 14, 14, 4, accent, 0xFFFFA16D);
-        g.drawString(font, "THEME", themeX + 29, searchY + 14, 0xFFDDE2E9, false);
+        FontRenderer.draw(g, "THEME", themeX + 29, searchY + 14, 0xFFDDE2E9, false);
 
         int countY = y + 145;
-        g.drawString(font, "AVAILABLE MODULES", cx, countY, 0xFF737D8B, false);
-        g.drawString(font, visible.size() + " FOUND", cx + cw - 61, countY, 0xFF737D8B, false);
+        FontRenderer.draw(g, "AVAILABLE MODULES", cx, countY, 0xFF737D8B, false);
+        FontRenderer.draw(g, visible.size() + " FOUND", cx + cw - 61, countY, 0xFF737D8B, false);
 
         // Responsive module grid.
         Render2D.pushClip(g, cx, contentTop(), cw, contentHeight());
         if (visible.isEmpty()) {
             Render2D.roundedRect(g, cx, contentTop() + 8, cw, 78, 9, 0xFF1B2028);
-            g.drawString(font, search.isEmpty() ? "No modules in this section" : "No matching modules",
+            FontRenderer.draw(g, search.isEmpty() ? "No modules in this section" : "No matching modules",
                     cx + 16, contentTop() + 22, 0xFFE1E5EB, false);
-            g.drawString(font, search.isEmpty() ? "Select another section from the navigation rail."
+            FontRenderer.draw(g, search.isEmpty() ? "Select another section from the navigation rail."
                     : "Try a shorter search term.", cx + 16, contentTop() + 43, 0xFF858E9B, false);
         } else {
             int columns = columns(), cardWidth = cardW();
@@ -265,8 +266,8 @@ public final class ClickGuiScreen extends Screen {
                 int settingsX = switchX - 39;
                 int textX = cardX + 62;
                 int textW = Math.max(36, settingsX - textX - 8);
-                g.drawString(font, fitted(module.displayName(), textW), textX, cardY + 18, 0xFFF0F2F6, false);
-                g.drawString(font, fitted(module.description(), textW), textX, cardY + 39, 0xFF8993A0, false);
+                FontRenderer.draw(g, fitted(module.displayName(), textW), textX, cardY + 18, 0xFFF0F2F6, false);
+                FontRenderer.draw(g, fitted(module.description(), textW), textX, cardY + 39, 0xFF8993A0, false);
 
                 float target = module.enabled() ? 1.0f : 0.0f;
                 float progress = switchAnimations.getOrDefault(module.id(), target);
@@ -279,7 +280,7 @@ public final class ClickGuiScreen extends Screen {
                             hovered ? 0xFF394351 : 0xFF2A313B);
                     g.drawCenteredString(font, "···", settingsX + 14, cardY + 33, 0xFFD0D6DE);
                 }
-                g.drawString(font, module.enabled() ? "ENABLED" : "DISABLED",
+                FontRenderer.draw(g, module.enabled() ? "ENABLED" : "DISABLED",
                         textX, cardY + 57, module.enabled() ? 0xFF80D8A2 : 0xFF6F7A89, false);
             }
         }
@@ -287,10 +288,10 @@ public final class ClickGuiScreen extends Screen {
 
         // Footer remains visible regardless of the number of modules.
         Render2D.rect(g, cx, y + ph - 27, cw, 1, 0xFF2A303A);
-        g.drawString(font, "BURNVISUALS  /  " + ConfigManager.get().activeName().toUpperCase(Locale.ROOT),
+        FontRenderer.draw(g, "BURNVISUALS  /  " + ConfigManager.get().activeName().toUpperCase(Locale.ROOT),
                 cx, y + ph - 17, 0xFF697483, false);
         String help = "RIGHT SHIFT  OPEN  ·  ESC  CLOSE";
-        g.drawString(font, fitted(help, 190), x + pw - 18 - Math.min(190, font.width(help)),
+        FontRenderer.draw(g, fitted(help, 190), x + pw - 18 - Math.min(190, FontRenderer.width(help)),
                 y + ph - 17, 0xFF697483, false);
         Render2D.popTransform(g);
         super.render(g, mouseX, mouseY, partialTick);

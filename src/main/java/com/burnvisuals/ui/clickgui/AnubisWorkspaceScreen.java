@@ -1,5 +1,6 @@
 package com.burnvisuals.ui.clickgui;
 
+import com.burnvisuals.render.font.FontRenderer;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
@@ -104,10 +105,10 @@ public final class AnubisWorkspaceScreen extends Screen {
         Render2D.rect(g, x + 1, y + HEADER_H - 1, PANEL_W - 2, 1, 0xFF343D49);
         Render2D.roundedRect(g, x + 9, y + 9, 4, 13, 2, accent);
         String title = category.name();
-        g.drawString(font, title, x + 21, y + 11, 0xFFF0F3F8, false);
+        FontRenderer.draw(g, title, x + 21, y + 11, 0xFFF0F3F8, false);
         String count = Integer.toString(moduleCount(category));
-        g.drawString(font, count, x + PANEL_W - 39 - font.width(count), y + 11, 0xFF9BA7B6, false);
-        g.drawString(font, collapsed.get(category) ? "+" : "−", x + PANEL_W - 17, y + 10, 0xFFD4DAE3, false);
+        FontRenderer.draw(g, count, x + PANEL_W - 39 - FontRenderer.width(count), y + 11, 0xFF9BA7B6, false);
+        FontRenderer.draw(g, collapsed.get(category) ? "+" : "−", x + PANEL_W - 17, y + 10, 0xFFD4DAE3, false);
         if (collapsed.get(category)) return;
 
         int bodyY = y + HEADER_H + 5;
@@ -124,13 +125,13 @@ public final class AnubisWorkspaceScreen extends Screen {
             if (rowHover) Render2D.roundedRect(g, x + 6, rowY, PANEL_W - 12, ROW_H - 1, 4, 0xFF252E39);
             if (module.enabled()) {
                 Render2D.roundedRect(g, x + 9, rowY + 6, 3, 12, 1, accent);
-                g.drawString(font, trim(module.displayName(), 122), x + 18, rowY + 8, 0xFF77B8FF, false);
-                g.drawString(font, "ON", x + PANEL_W - 32, rowY + 8, accent, false);
+                FontRenderer.draw(g, trim(module.displayName(), 122), x + 18, rowY + 8, 0xFF77B8FF, false);
+                FontRenderer.draw(g, "ON", x + PANEL_W - 32, rowY + 8, accent, false);
             } else {
-                g.drawString(font, trim(module.displayName(), 145), x + 18, rowY + 8, 0xFFCDD4DE, false);
+                FontRenderer.draw(g, trim(module.displayName(), 145), x + 18, rowY + 8, 0xFFCDD4DE, false);
             }
             if (!module.settings().isEmpty()) {
-                g.drawString(font, "⚙", x + PANEL_W - 17, rowY + 8, 0xFF8793A2, false);
+                FontRenderer.draw(g, "⚙", x + PANEL_W - 17, rowY + 8, 0xFF8793A2, false);
             }
         }
         Render2D.popClip(g);
@@ -139,9 +140,9 @@ public final class AnubisWorkspaceScreen extends Screen {
     }
 
     private String trim(String value, int maxWidth) {
-        if (font.width(value) <= maxWidth) return value;
+        if (FontRenderer.width(value) <= maxWidth) return value;
         String out = value;
-        while (!out.isEmpty() && font.width(out + "...") > maxWidth) out = out.substring(0, out.length() - 1);
+        while (!out.isEmpty() && FontRenderer.width(out + "...") > maxWidth) out = out.substring(0, out.length() - 1);
         return out + "...";
     }
 
@@ -150,18 +151,18 @@ public final class AnubisWorkspaceScreen extends Screen {
         g.fill(0, 0, width, height, 0x99070A0F);
         Render2D.roundedRect(g, 14, 12, Math.min(width - 28, 440), 48, 8, 0xE0161C25);
         Render2D.outline(g, 14, 12, Math.min(width - 28, 440), 48, 8, 1, 0xFF343D49);
-        g.drawString(font, "BURNVISUALS", 27, 21, 0xFFF2F5F9, false);
-        g.drawString(font, "MODULE WORKSPACE  /  RIGHT SHIFT TO TOGGLE", 27, 37, 0xFF8592A2, false);
+        FontRenderer.draw(g, "BURNVISUALS", 27, 21, 0xFFF2F5F9, false);
+        FontRenderer.draw(g, "MODULE WORKSPACE  /  RIGHT SHIFT TO TOGGLE", 27, 37, 0xFF8592A2, false);
         int searchX = Math.min(width - 250, 470);
         Render2D.roundedRect(g, searchX, 18, 226, 34, 6, searchFocused ? 0xFF27313D : 0xE0161C25);
         Render2D.outline(g, searchX, 18, 226, 34, 6, 1, searchFocused ? accent() : 0xFF343D49);
-        g.drawString(font, search.isEmpty() ? "Search all panels..." : trim(search, 190),
+        FontRenderer.draw(g, search.isEmpty() ? "Search all panels..." : trim(search, 190),
                 searchX + 10, 30, search.isEmpty() ? 0xFF7F8B9A : 0xFFE7ECF3, false);
 
         for (Category category : PANELS) drawPanel(g, category, mouseX, mouseY);
 
         Render2D.roundedRect(g, 14, height - 34, 350, 22, 5, 0xD9161C25);
-        g.drawString(font, "DRAG HEADERS  ·  CLICK MODULE TO TOGGLE  ·  ESC CLOSE",
+        FontRenderer.draw(g, "DRAG HEADERS  ·  CLICK MODULE TO TOGGLE  ·  ESC CLOSE",
                 23, height - 27, 0xFF8793A2, false);
         Render2D.roundedRect(g, width - 164, height - 36, 72, 25, 5, 0xFF202833);
         Render2D.outline(g, width - 164, height - 36, 72, 25, 5, 1, 0xFF394552);

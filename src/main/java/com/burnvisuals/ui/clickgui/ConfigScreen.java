@@ -1,5 +1,6 @@
 package com.burnvisuals.ui.clickgui;
 
+import com.burnvisuals.render.font.FontRenderer;
 import java.util.List;
 import java.util.Locale;
 
@@ -52,11 +53,11 @@ public final class ConfigScreen extends Screen {
         Render2D.roundedGradientH(g, x + 18, y + 20, 38, 38, 10, 0xFFFF7A18, 0xFFFFA16D);
         g.drawCenteredString(font, "B", x + 37, y + 33, 0xFF17191E);
         if (w > 130) {
-            g.drawString(font, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
-            g.drawString(font, "CONFIG MANAGER", x + 66, y + 39, 0xFF737D8B, false);
+            FontRenderer.draw(g, "BURNVISUALS", x + 66, y + 23, 0xFFF2F4F7, false);
+            FontRenderer.draw(g, "CONFIG MANAGER", x + 66, y + 39, 0xFF737D8B, false);
         }
         Render2D.rect(g, x + 15, y + 72, w - 30, 1, 0xFF2B313A);
-        g.drawString(font, "WORKSPACE", x + 19, y + 88, 0xFF737D8B, false);
+        FontRenderer.draw(g, "WORKSPACE", x + 19, y + 88, 0xFF737D8B, false);
         int gap = Math.min(w > 130 ? 49 : 43, Math.max(34, (h - 250) / 4));
         for (int i = 0; i < NAV.length; i++) {
             int rowY = y + 108 + i * gap;
@@ -80,15 +81,15 @@ public final class ConfigScreen extends Screen {
                     case CONFIGS -> "Configs";
                     default -> NAV[i].translationKey().replace("category.", "").toUpperCase(Locale.ROOT);
                 };
-                g.drawString(font, label, x + 56, rowY + 14,
+                FontRenderer.draw(g, label, x + 56, rowY + 14,
                         selectedNav ? 0xFFFFC09A : 0xFFB7BEC8, false);
             }
         }
         int footer = y + h - 66;
         if (h > 430) {
             Render2D.rect(g, x + 15, footer, w - 30, 1, 0xFF2B313A);
-            g.drawString(font, "ACTIVE PROFILE", x + 19, footer + 10, 0xFF737D8B, false);
-            g.drawString(font, ConfigManager.get().activeName(), x + 19, footer + 28,
+            FontRenderer.draw(g, "ACTIVE PROFILE", x + 19, footer + 10, 0xFF737D8B, false);
+            FontRenderer.draw(g, ConfigManager.get().activeName(), x + 19, footer + 28,
                     0xFF80D8A2, false);
         }
     }
@@ -104,9 +105,9 @@ public final class ConfigScreen extends Screen {
         drawSidebar(g, x, y, sw, h, mouseX, mouseY);
         Render2D.roundedGradientH(g, x + sw + 18, y + 2, w - sw - 36, 2, 1, 0xFFFF7A18, 0xFFFFA16D);
 
-        g.drawString(font, "PROFILE LIBRARY", mx, y + 24, 0xFF737D8B, false);
-        g.drawString(font, "Configurations", mx, y + 44, 0xFFF3F5F8, false);
-        g.drawString(font, "Save, switch and organize your client setup.", mx, y + 64, 0xFF858F9D, false);
+        FontRenderer.draw(g, "PROFILE LIBRARY", mx, y + 24, 0xFF737D8B, false);
+        FontRenderer.draw(g, "Configurations", mx, y + 44, 0xFFF3F5F8, false);
+        FontRenderer.draw(g, "Save, switch and organize your client setup.", mx, y + 64, 0xFF858F9D, false);
 
         int formY = y + 91;
         boolean compact = mw < 500;
@@ -115,7 +116,7 @@ public final class ConfigScreen extends Screen {
         int inputW = compact ? Math.max(70, listW - 132) : listW;
         Render2D.roundedRect(g, mx, formY, inputW, 40, 8, 0xFF1B222B);
         Render2D.outline(g, mx, formY, inputW, 40, 8, 1, 0xFF35404C);
-        g.drawString(font, input.isEmpty() ? "Enter profile name..." : fit(input, inputW - 24),
+        FontRenderer.draw(g, input.isEmpty() ? "Enter profile name..." : fit(input, inputW - 24),
                 mx + 13, formY + 16, input.isEmpty() ? 0xFF737D8B : 0xFFE8ECF2, false);
         if (compact) {
             drawButton(g, mx + inputW + 5, formY, 58, 40, "SAVE", true);
@@ -126,7 +127,7 @@ public final class ConfigScreen extends Screen {
         }
 
         int sectionY = y + 150;
-        g.drawString(font, "SAVED CONFIGURATIONS", mx, sectionY, 0xFF7D8998, false);
+        FontRenderer.draw(g, "SAVED CONFIGURATIONS", mx, sectionY, 0xFF7D8998, false);
         List<String> names = configs();
         int listTop = sectionY + 23;
         int rowH = 55;
@@ -143,8 +144,8 @@ public final class ConfigScreen extends Screen {
             Render2D.outline(g, mx, rowY, listW, 47, 8, 1,
                     chosen ? 0xFF8B4A27 : 0xFF2C3540);
             if (active) Render2D.roundedRect(g, mx + 1, rowY + 8, 3, 31, 2, 0xFFFF7A18);
-            g.drawString(font, name, mx + 14, rowY + 10, 0xFFE8ECF2, false);
-            g.drawString(font, active ? "CURRENTLY ACTIVE" : "LOCAL PROFILE",
+            FontRenderer.draw(g, name, mx + 14, rowY + 10, 0xFFE8ECF2, false);
+            FontRenderer.draw(g, active ? "CURRENTLY ACTIVE" : "LOCAL PROFILE",
                     mx + 14, rowY + 28, active ? 0xFF80D8A2 : 0xFF778392, false);
             Render2D.roundedRect(g, mx + listW - 75, rowY + 12, 60, 23, 6,
                     active ? 0xFF244333 : 0xFF29323D);
@@ -166,9 +167,9 @@ public final class ConfigScreen extends Screen {
             int dy = sectionY;
             Render2D.roundedRect(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 0xFF171D25);
             Render2D.outline(g, dx, dy, detailsW, h - (dy - y) - 43, 10, 1, 0xFF2D3641);
-            g.drawString(font, "SELECTED PROFILE", dx + 14, dy + 16, 0xFF7D8998, false);
+            FontRenderer.draw(g, "SELECTED PROFILE", dx + 14, dy + 16, 0xFF7D8998, false);
             String shown = selected == null ? "No profile selected" : selected;
-            g.drawString(font, fit(shown, detailsW - 28), dx + 14, dy + 39, 0xFFF0F2F6, false);
+            FontRenderer.draw(g, fit(shown, detailsW - 28), dx + 14, dy + 39, 0xFFF0F2F6, false);
             boolean isActive = selected != null && selected.equals(ConfigManager.get().activeName());
             Render2D.roundedRect(g, dx + 14, dy + 59, detailsW - 28, 29, 7,
                     isActive ? 0xFF244333 : 0xFF252D37);
@@ -180,19 +181,19 @@ public final class ConfigScreen extends Screen {
             drawButton(g, dx + 14, actionY + 43, detailsW - 28, 34, "SAVE TO PROFILE", false);
             drawButton(g, dx + 14, actionY + 86, detailsW - 28, 34, "DELETE PROFILE", false);
             drawButton(g, dx + 14, actionY + 129, detailsW - 28, 34, "OPEN CONFIG FOLDER", false);
-            g.drawString(font, "Profiles are stored locally in .minecraft/burnvisuals/configs",
+            FontRenderer.draw(g, "Profiles are stored locally in .minecraft/burnvisuals/configs",
                     dx + 14, dy + h - (dy - y) - 59, 0xFF687484, false);
         }
 
         Render2D.rect(g, mx, y + h - 27, mw, 1, 0xFF2A303A);
-        g.drawString(font, "BURNVISUALS  /  CONFIGS", mx, y + h - 17, 0xFF697483, false);
-        g.drawString(font, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
+        FontRenderer.draw(g, "BURNVISUALS  /  CONFIGS", mx, y + h - 17, 0xFF697483, false);
+        FontRenderer.draw(g, "ESC  BACK", x + w - 91, y + h - 17, 0xFF697483, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
     private String fit(String value, int maxWidth) {
         String result = value;
-        while (!result.isEmpty() && font.width(result) > maxWidth) result = result.substring(0, result.length() - 1);
+        while (!result.isEmpty() && FontRenderer.width(result) > maxWidth) result = result.substring(0, result.length() - 1);
         return result;
     }
 

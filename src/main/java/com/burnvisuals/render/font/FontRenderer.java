@@ -139,6 +139,11 @@ public final class FontRenderer {
         return x + font().width(component);
     }
 
+    /** Same default as vanilla {@code drawString}: with shadow. */
+    public static int draw(GuiGraphics g, String text, int x, int y, int color) {
+        return draw(g, text, x, y, color, true);
+    }
+
     public static int draw(GuiGraphics g, String text, float x, float y, int color, boolean shadow) {
         return draw(g, text, Math.round(x), Math.round(y), color, shadow);
     }

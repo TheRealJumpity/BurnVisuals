@@ -7,40 +7,14 @@ import com.burnvisuals.core.theme.HudStyle;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * 2D drawing toolkit built purely on the vanilla {@link GuiGraphics} renderer
- * (no custom shaders): rounded rectangles, gradients, themed outlines,
- * glow, shadow, circles, wedges and scissor clipping.
- *
- * <p>Rounded corners are produced with pre-computed per-row insets, so every
- * method is allocation free and safe to call every frame.
+ * 2D drawing toolkit. Rounded shapes, gradients, outlines, glow and shadow are
+ * rendered on the GPU by the {@code burnvisuals:core/shape} shader (see
+ * {@link Shapes}), so every edge is smoothly anti-aliased at any GUI scale.
  */
 public final class Render2D {
-    public static final int MAX_RADIUS = 16;
-
-    /** INSET[r][i] = horizontal inset in pixels of corner row {@code i} for radius {@code r}. */
-    private static final int[][] INSET = new int[MAX_RADIUS + 1][];
-
-    static {
-        for (int r = 0; r <= MAX_RADIUS; r++) {
-            INSET[r] = new int[r];
-            for (int i = 0; i < r; i++) {
-                double dy = r - (i + 0.5);
-                double dx = Math.sqrt(Math.max(0.0, (double) r * r - dy * dy));
-                INSET[r][i] = (int) Math.round(r - dx);
-            }
-        }
-    }
+    public static final int MAX_RADIUS = 64;
 
     private Render2D() {
-    }
-
-    private static int clampRadius(float radius, int width, int height) {
-        int r = Math.round(radius);
-        if (r < 0) {
-            r = 0;
-        }
-        r = Math.min(r, Math.min(width, height) / 2);
-        return Math.min(r, MAX_RADIUS);
     }
 
     // =====================================================================
@@ -53,67 +27,39 @@ public final class Render2D {
 
     /** Filled rectangle with rounded corners. */
     public static void roundedRect(GuiGraphics g, float x, float y, float w, float h, float radius, int color) {
-        int ix = Math.round(x);
-        int iy = Math.round(y);
-        int iw = Math.round(w);
-        int ih = Math.round(h);
-        if (iw <= 0 || ih <= 0 || ColorUtils.alpha(color) == 0) {
+        fill(g, x, y, w, h, radius, color, color, color, color);
+    }
+
+    private static void fill(GuiGraphics g, float x, float y, float w, float h, float radius,
+                             int tl, int tr, int br, int bl) {
+        if (w <= 0f || h <= 0f) {
             return;
         }
-        int r = clampRadius(radius, iw, ih);
-        if (r == 0) {
-            g.fill(ix, iy, ix + iw, iy + ih, color);
+        if (ColorUtils.alpha(tl) == 0 && ColorUtils.alpha(tr) == 0 && ColorUtils.alpha(br) == 0 && ColorUtils.alpha(bl) == 0) {
             return;
         }
-        int[] inset = INSET[r];
-        for (int i = 0; i < r; i++) {
-            int in = inset[i];
-            g.fill(ix + in, iy + i, ix + iw - in, iy + i + 1, color);
-            g.fill(ix + in, iy + ih - 1 - i, ix + iw - in, iy + ih - i, color);
-        }
-        g.fill(ix, iy + r, ix + iw, iy + ih - r, color);
+        Shapes.submit(g, x, y, x + w, y + h, x + w * 0.5f, y + h * 0.5f, w * 0.5f, h * 0.5f,
+                radius, 0f, Shapes.MODE_FILL, tl, tr, br, bl);
     }
 
     // =====================================================================
-    // Gradients
+    // Gradients (vertex colours are interpolated by the GPU)
     // =====================================================================
 
     /** Vertical gradient (top to bottom) with rounded corners. */
     public static void roundedGradientV(GuiGraphics g, float x, float y, float w, float h, float radius, int top, int bottom) {
-        int ix = Math.round(x);
-        int iy = Math.round(y);
-        int iw = Math.round(w);
-        int ih = Math.round(h);
-        if (iw <= 0 || ih <= 0) {
-            return;
-        }
-        int r = clampRadius(radius, iw, ih);
-        int[] inset = r > 0 ? INSET[r] : null;
-        for (int row = 0; row < ih; row++) {
-            int in = 0;
-            if (r > 0) {
-                if (row < r) {
-                    in = inset[row];
-                } else if (row >= ih - r) {
-                    in = inset[ih - 1 - row];
-                }
-            }
-            int color = ColorUtils.lerp(top, bottom, (row + 0.5f) / ih);
-            g.fill(ix + in, iy + row, ix + iw - in, iy + row + 1, color);
-        }
+        fill(g, x, y, w, h, radius, top, top, bottom, bottom);
     }
 
     /** Horizontal gradient (left to right) with rounded corners. */
     public static void roundedGradientH(GuiGraphics g, float x, float y, float w, float h, float radius, int left, int right) {
-        roundedGradientColumns(g, x, y, w, h, radius, left, right, left, right);
+        fill(g, x, y, w, h, radius, left, right, right, left);
     }
 
-    /**
-     * Diagonal gradient: {@code topLeft} fades to {@code bottomRight}. Each
-     * column is a vertical gradient between the two diagonal phases.
-     */
+    /** Diagonal gradient: {@code topLeft} fades to {@code bottomRight}. */
     public static void roundedGradientDiagonal(GuiGraphics g, float x, float y, float w, float h, float radius, int topLeft, int bottomRight) {
-        roundedGradientColumns(g, x, y, w, h, radius, topLeft, bottomRight, -1, -1);
+        int mid = ColorUtils.lerp(topLeft, bottomRight, 0.5f);
+        fill(g, x, y, w, h, radius, topLeft, mid, bottomRight, mid);
     }
 
     /** Gradient in the requested direction. */
@@ -132,157 +78,80 @@ public final class Render2D {
         }
     }
 
-    /**
-     * Column based gradient. When {@code flatLeft/flatRight} are given
-     * (not -1) the gradient is purely horizontal; otherwise it is diagonal.
-     */
-    private static void roundedGradientColumns(GuiGraphics g, float x, float y, float w, float h, float radius,
-                                               int from, int to, int flatLeft, int flatRight) {
-        int ix = Math.round(x);
-        int iy = Math.round(y);
-        int iw = Math.round(w);
-        int ih = Math.round(h);
-        if (iw <= 0 || ih <= 0) {
-            return;
-        }
-        boolean horizontal = flatLeft != -1 || flatRight != -1;
-        int r = clampRadius(radius, iw, ih);
-        int[] inset = r > 0 ? INSET[r] : null;
-        for (int col = 0; col < iw; col++) {
-            int in = 0;
-            if (r > 0) {
-                if (col < r) {
-                    in = inset[col];
-                } else if (col >= iw - r) {
-                    in = inset[iw - 1 - col];
-                }
-            }
-            float px = (col + 0.5f) / iw;
-            int top = iy + in;
-            int bottom = iy + ih - in;
-            if (horizontal) {
-                g.fill(ix + col, top, ix + col + 1, bottom, ColorUtils.lerp(from, to, px));
-            } else {
-                int colorTop = ColorUtils.lerp(from, to, px * 0.5f);
-                int colorBottom = ColorUtils.lerp(from, to, 0.5f + px * 0.5f);
-                g.fillGradient(ix + col, top, ix + col + 1, bottom, colorTop, colorBottom);
-            }
-        }
-    }
-
     // =====================================================================
     // Outlines
     // =====================================================================
 
     /** Single colour outline of the given thickness inside the rectangle bounds. */
     public static void outline(GuiGraphics g, float x, float y, float w, float h, float radius, int thickness, int color) {
-        outlineImpl(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), radius, thickness, color, null);
+        if (w <= 0f || h <= 0f || thickness <= 0 || ColorUtils.alpha(color) == 0) {
+            return;
+        }
+        Shapes.submit(g, x, y, x + w, y + h, x + w * 0.5f, y + h * 0.5f, w * 0.5f, h * 0.5f,
+                radius, thickness, Shapes.MODE_OUTLINE, color, color, color, color);
     }
 
     /**
      * Outline coloured by the animated theme accent (gradient / wave / pulse /
-     * rainbow) following the widget's {@link HudStyle}.
+     * rainbow) following the widget's {@link HudStyle}. Long outlines are split
+     * into slabs so wave and rainbow modes flow along the border.
      */
     public static void accentOutline(GuiGraphics g, float x, float y, float w, float h, float radius, int thickness, HudStyle style) {
-        outlineImpl(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), radius, thickness, 0, style);
-    }
-
-    private static int segmentColor(int flat, HudStyle style, float px, float py, int w, int h) {
-        return style != null ? style.accentAt(px, py, w, h) : flat;
-    }
-
-    private static void outlineImpl(GuiGraphics g, int x, int y, int w, int h, float radius, int thickness, int flat, HudStyle style) {
-        if (w <= 0 || h <= 0 || thickness <= 0) {
+        if (w <= 0f || h <= 0f || thickness <= 0) {
             return;
         }
-        if (style == null && ColorUtils.alpha(flat) == 0) {
-            return;
-        }
-        int t = Math.min(thickness, Math.min(w, h) / 2);
-        int r = clampRadius(radius, w, h);
-        int innerR = Math.max(0, r - t);
-        for (int row = 0; row < h; row++) {
-            int outerIn = 0;
-            if (r > 0) {
-                if (row < r) {
-                    outerIn = INSET[r][row];
-                } else if (row >= h - r) {
-                    outerIn = INSET[r][h - 1 - row];
-                }
-            }
-            int left = x + outerIn;
-            int right = x + w - outerIn;
-            if (row < t || row >= h - t) {
-                // Full span rows (top and bottom edges), coloured per column.
-                if (style == null) {
-                    g.fill(left, y + row, right, y + row + 1, flat);
-                } else {
-                    int step = 2;
-                    for (int cx = left; cx < right; cx += step) {
-                        int end = Math.min(cx + step, right);
-                        int color = style.accentAt((cx + end) * 0.5f - x, row + 0.5f, w, h);
-                        g.fill(cx, y + row, end, y + row + 1, color);
-                    }
-                }
-            } else {
-                // Side rows: left and right bands.
-                int innerIn = t;
-                int innerRow = row - t;
-                int innerH = h - 2 * t;
-                if (innerR > 0) {
-                    if (innerRow < innerR) {
-                        innerIn = t + INSET[innerR][innerRow];
-                    } else if (innerRow >= innerH - innerR) {
-                        innerIn = t + INSET[innerR][innerH - 1 - innerRow];
-                    }
-                }
-                int leftEnd = x + Math.max(innerIn, outerIn + 1);
-                int rightStart = x + w - Math.max(innerIn, outerIn + 1);
-                int colorL = segmentColor(flat, style, 0f, row + 0.5f, w, h);
-                int colorR = segmentColor(flat, style, w, row + 0.5f, w, h);
-                g.fill(left, y + row, leftEnd, y + row + 1, colorL);
-                g.fill(rightStart, y + row, right, y + row + 1, colorR);
-            }
+        int slabs = Math.max(1, Math.min(32, (int) Math.ceil(w / 24f)));
+        float cx = x + w * 0.5f;
+        float cy = y + h * 0.5f;
+        for (int i = 0; i < slabs; i++) {
+            float l = w * i / slabs;
+            float r = w * (i + 1) / slabs;
+            int tl = style.accentAt(l, 0f, w, h);
+            int tr = style.accentAt(r, 0f, w, h);
+            int br = style.accentAt(r, h, w, h);
+            int bl = style.accentAt(l, h, w, h);
+            Shapes.submit(g, x + l, y, x + r, y + h, cx, cy, w * 0.5f, h * 0.5f,
+                    radius, thickness, Shapes.MODE_OUTLINE, tl, tr, br, bl);
         }
     }
 
     // =====================================================================
-    // Effects: shadow, glow, frosted glass
+    // Effects: shadow, glow, frosted glass, themed panel
     // =====================================================================
 
-    /** Soft drop shadow built from stacked translucent rounded rects. */
+    /** Soft drop shadow below the rectangle. */
     public static void shadow(GuiGraphics g, float x, float y, float w, float h, float radius, float strength) {
         strength = ColorUtils.clamp01(strength);
-        if (strength <= 0f) {
+        if (strength <= 0f || w <= 0f || h <= 0f) {
             return;
         }
-        for (int k = 4; k >= 1; k--) {
-            int alpha = Math.round(34f * strength / k);
-            roundedRect(g, x - k, y - k + 2, w + 2 * k, h + 2 * k, radius + k, ColorUtils.argb(alpha, 0, 0, 0));
-        }
+        float soft = 6f;
+        float pad = soft + 2f;
+        float cx = x + w * 0.5f;
+        float cy = y + h * 0.5f + 2f;
+        int color = ColorUtils.argb(Math.round(130f * strength), 0, 0, 0);
+        Shapes.submit(g, cx - w * 0.5f - pad, cy - h * 0.5f - pad, cx + w * 0.5f + pad, cy + h * 0.5f + pad,
+                cx, cy, w * 0.5f, h * 0.5f, radius, soft, Shapes.MODE_SHADOW, color, color, color, color);
     }
 
-    /** Neon glow: concentric 1px outlines that fade out away from the widget. */
+    /** Neon glow that fades out away from the rectangle edge. */
     public static void glow(GuiGraphics g, float x, float y, float w, float h, float radius, int color, float intensity, int size) {
         intensity = ColorUtils.clamp01(intensity);
-        if (intensity <= 0f || size <= 0) {
+        if (intensity <= 0f || size <= 0 || w <= 0f || h <= 0f) {
             return;
         }
-        int base = ColorUtils.alpha(color);
-        for (int k = 1; k <= size; k++) {
-            float falloff = 1f - (k - 1f) / size;
-            int alpha = Math.round(base * intensity * 0.32f * falloff * falloff);
-            if (alpha <= 0) {
-                continue;
-            }
-            outline(g, x - k, y - k, w + 2 * k, h + 2 * k, radius + k, 1, ColorUtils.withAlpha(color, alpha));
-        }
+        float soft = size * 0.6f;
+        float pad = soft * 2f + 2f;
+        int c = ColorUtils.mulAlpha(color, intensity * 0.85f);
+        float cx = x + w * 0.5f;
+        float cy = y + h * 0.5f;
+        Shapes.submit(g, x - pad, y - pad, x + w + pad, y + h + pad,
+                cx, cy, w * 0.5f, h * 0.5f, radius, soft, Shapes.MODE_GLOW, c, c, c, c);
     }
 
     /**
-     * Cheap "frosted glass" look used instead of a real blur shader: the
-     * panel fill plus a soft light sheen on the upper half. {@code amount}
-     * (0..1) controls how strong the sheen is.
+     * Glass-style panel: the fill plus a soft light sheen on the upper half.
+     * {@code amount} (0..1) controls how strong the sheen is.
      */
     public static void frosted(GuiGraphics g, float x, float y, float w, float h, float radius, int background, float amount) {
         roundedRect(g, x, y, w, h, radius, background);
@@ -305,7 +174,7 @@ public final class Render2D {
             shadow(g, x, y, w, h, radius, 1f);
         }
         if (style.glow()) {
-            glow(g, x, y, w, h, radius, style.accentAt(w * 0.5f, h * 0.5f, w, h), style.glowIntensity(), 5);
+            glow(g, x, y, w, h, radius, style.accentAt(w * 0.5f, h * 0.5f, w, h), style.glowIntensity(), 8);
         }
         if (style.blur()) {
             frosted(g, x, y, w, h, radius, style.backgroundColor(), Math.min(1f, style.blurRadius() / 10f));
@@ -322,32 +191,15 @@ public final class Render2D {
     // =====================================================================
 
     public static void circle(GuiGraphics g, float cx, float cy, float radius, int color) {
-        int r = Math.round(radius);
-        int icx = Math.round(cx);
-        int icy = Math.round(cy);
-        for (int dy = -r; dy < r; dy++) {
-            double yy = dy + 0.5;
-            int dx = (int) Math.round(Math.sqrt(Math.max(0.0, (double) r * r - yy * yy)));
-            g.fill(icx - dx, icy + dy, icx + dx, icy + dy + 1, color);
-        }
+        roundedRect(g, cx - radius, cy - radius, radius * 2f, radius * 2f, radius, color);
     }
 
     public static void ring(GuiGraphics g, float cx, float cy, float outerRadius, float thickness, int color) {
-        int ro = Math.round(outerRadius);
-        int ri = Math.max(0, Math.round(outerRadius - thickness));
-        int icx = Math.round(cx);
-        int icy = Math.round(cy);
-        for (int dy = -ro; dy < ro; dy++) {
-            double yy = dy + 0.5;
-            int dxo = (int) Math.round(Math.sqrt(Math.max(0.0, (double) ro * ro - yy * yy)));
-            if (Math.abs(yy) >= ri) {
-                g.fill(icx - dxo, icy + dy, icx + dxo, icy + dy + 1, color);
-            } else {
-                int dxi = (int) Math.round(Math.sqrt((double) ri * ri - yy * yy));
-                g.fill(icx - dxo, icy + dy, icx - dxi, icy + dy + 1, color);
-                g.fill(icx + dxi, icy + dy, icx + dxo, icy + dy + 1, color);
-            }
+        if (outerRadius <= 0f || thickness <= 0f || ColorUtils.alpha(color) == 0) {
+            return;
         }
+        Shapes.submit(g, cx - outerRadius, cy - outerRadius, cx + outerRadius, cy + outerRadius,
+                cx, cy, outerRadius, outerRadius, outerRadius, thickness, Shapes.MODE_OUTLINE, color, color, color, color);
     }
 
     /**
@@ -373,8 +225,8 @@ public final class Render2D {
                 float px = dx + 0.5f;
                 float d2 = px * px + py * py;
                 boolean inside = d2 >= ri2 && d2 <= ro2
-                        && sx * py - sy * px >= 0f   // left of the start edge
-                        && ex * py - ey * px <= 0f;  // right of the end edge
+                        && sx * py - sy * px >= 0f
+                        && ex * py - ey * px <= 0f;
                 if (inside) {
                     if (runStart == Integer.MIN_VALUE) {
                         runStart = dx;

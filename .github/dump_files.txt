@@ -1,0 +1,11 @@
+net/minecraft/client/gui/GuiGraphics.java
+net/minecraft/client/gui/render/state/GuiRenderState.java
+net/minecraft/client/gui/render/state/GuiElementRenderState.java
+net/minecraft/client/gui/render/state/ColoredRectangleRenderState.java
+net/minecraft/client/gui/render/state/BlitRenderState.java
+net/minecraft/client/gui/render/TextureSetup.java
+net/minecraft/client/gui/render/GuiRenderer.java
+com/mojang/blaze3d/pipeline/RenderPipeline.java
+net/minecraft/client/renderer/RenderPipelines.java
+com/mojang/blaze3d/vertex/DefaultVertexFormat.java
+net/minecraft/client/gui/navigation/ScreenRectangle.java

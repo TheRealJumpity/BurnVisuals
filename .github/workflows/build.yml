@@ -2,7 +2,7 @@ name: Build BurnVisuals
 
 on:
   push:
-    branches: [ main ]
+    branches: [ '**' ]
     tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
@@ -28,6 +28,19 @@ jobs:
 
       - name: Make wrapper executable
         run: chmod +x gradlew
+
+      - name: Dump Minecraft sources (dev only)
+        if: contains(github.event.head_commit.message, '[dump]')
+        run: |
+          ./gradlew genSources --no-daemon -q || ./gradlew genSources --no-daemon
+          JAR=$(find . ~/.gradle -name '*-sources.jar' 2>/dev/null | grep -i 'minecraft' | grep -v -i -e fabric -e 'burnvisuals' | head -1)
+          echo "SOURCES_JAR: $JAR"
+          unzip -l "$JAR" | awk '{print $4}' | grep -E "$(cat .github/dump_list.txt)" | head -400
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "=== FILE $f"
+            unzip -p "$JAR" "$f" 2>&1
+          done < .github/dump_files.txt
 
       - name: Build
         run: ./gradlew build --stacktrace

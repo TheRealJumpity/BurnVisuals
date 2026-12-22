@@ -1,0 +1,1 @@
+gui/render/|blaze3d/(pipeline|shaders|textures|buffers|systems)/|renderer/RenderPipelines|client/renderer/(Shader|RenderType)

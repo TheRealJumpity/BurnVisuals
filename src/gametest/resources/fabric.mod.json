@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "burnvisuals-test",
+  "version": "1.0.0",
+  "name": "BurnVisuals screenshot test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.burnvisuals.test.BurnClientTest"
+    ]
+  },
+  "depends": {
+    "burnvisuals": "*"
+  }
+}
